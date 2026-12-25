@@ -106,6 +106,10 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bor
 .task-card>button{flex:0 0 auto;min-height:28px;font-size:11px;padding:5px 7px}
 .chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:24px;padding:5px 8px;border-radius:20px;border:1px solid #e4d7ed;background:#f5eef9;color:#866998;font-size:11px;font-weight:700;line-height:1.2}
 .chip.active,.chip.selected{background:#8c68a5;border-color:#8c68a5;color:#fff}
+/* Only the morphology feature library: readable buttons instead of flex-shrunk capsules. */
+.grammar-tags{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:7px;margin:9px 0;min-width:0}
+.grammar-tags>.chip{display:block;width:100%;min-width:0;min-height:37px;padding:8px 10px;text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:normal;font-size:12px}
+
 .row-item{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 8px;background:#fcf9fe;border:1px solid #e7dfee;border-radius:8px;margin:5px 0;font-size:12px;min-width:0}
 .row-item>input,.row-item>select{flex:1;width:auto!important;min-width:55px!important;padding:5px 7px!important;min-height:30px!important;font-size:12px!important}
 .row-item>label{flex:1;min-width:90px;font-size:11px;font-weight:650}

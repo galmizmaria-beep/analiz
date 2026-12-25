@@ -83,7 +83,7 @@ function morphology(t,parent){const c=card('Слово в контексте','�
  const nonconstInput=textField(t,'nonconst','Непостоянные признаки (через запятую)',c,{multiline:true});
  textField(t,'role','Синтаксическая роль',c);const fakeInput=textField(t,'fake','Лишние варианты (через запятую)',c,{multiline:true});
  const kit=card('Библиотека грамматических признаков','Выберите поле, затем нажмите нужный признак. Можно редактировать текст вручную.',parent);
- const dest=selectVal([['const','Постоянные'],['nonconst','Непостоянные'],['fake','Лишние варианты']],'nonconst',()=>{});kit.append(dest);const tags=node('div',undefined,'action-row');kit.append(tags);
+ const dest=selectVal([['const','Постоянные'],['nonconst','Непостоянные'],['fake','Лишние варианты']],'nonconst',()=>{});kit.append(dest);const tags=node('div',undefined,'grammar-tags');kit.append(tags);
  function fillBank(){tags.replaceChildren();const source=POSBANK[t.pos.toLowerCase().trim()]||[...new Set(Object.values(POSBANK).flat())];for(const v of source)tags.append(btn(v,()=>{const k=dest.value,items=t[k].split(',').map(x=>x.trim()).filter(Boolean);if(!items.includes(v))items.push(v);t[k]=items.join(', ');({const:constInput,nonconst:nonconstInput,fake:fakeInput})[k].value=t[k];changed()},'chip'))}
  posInput.addEventListener('change',fillBank);fillBank();
 }
