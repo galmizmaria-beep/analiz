@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:'/tmp/chromium',headless:true,args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:1440,height:900}});p.on('dialog',d=>d.accept());await p.goto('http://127.0.0.1:8767/',{waitUntil:'domcontentloaded'});
+await p.waitForFunction(()=>document.querySelector('#draftStatus').textContent.includes('Черновик готов'));
+await p.locator('[data-tab=design]').click();
+const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=2400;c.height=1400;const g=c.getContext('2d');const a=g.createImageData(c.width,c.height);let seed=12345678;for(let i=0;i<a.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)|0;a.data[i]=seed&255;a.data[i+1]=(seed>>>8)&255;a.data[i+2]=(seed>>>16)&255;a.data[i+3]=255}g.putImageData(a,0,0);return c.toDataURL('image/png').split(',')[1]});const buffer=Buffer.from(png,'base64');
+await p.locator('#settingsPanel input[type=file]').first().setInputFiles({name:'large.png',mimeType:'image/png',buffer});await p.waitForFunction(()=>!!project.settings.bgImage);const saved=await p.evaluate(()=>project.settings.bgImage);assert.ok(saved.length< png.length);
+await p.waitForFunction(()=>document.querySelector('#draftStatus').textContent.includes('Черновик сохранён'));await p.reload();await p.waitForFunction(()=>document.querySelector('#draftStatus').textContent.includes('Черновик готов'));assert.equal(await p.evaluate(()=>project.settings.bgImage),saved);console.log('PASS static media optimized and restored',png.length,saved.length);
+await p.locator('[data-tab=design]').click();
+const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64');await p.locator('#settingsPanel input[type=file]').nth(1).setInputFiles({name:'a.gif',mimeType:'image/gif',buffer:gif});await p.waitForFunction(()=>!!project.settings.heroImage);assert.equal(await p.evaluate(()=>project.settings.heroImage),'data:image/gif;base64,'+gif.toString('base64'));console.log('PASS GIF bytes untouched');
+await p.locator('#settingsPanel input[type=file]').nth(1).setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid')});await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>project.settings.heroImage),'data:image/gif;base64,'+gif.toString('base64'));console.log('PASS corrupt image rejected and previous image remains');
+await b.close()})().catch(e=>{console.error(e);process.exit(1)});

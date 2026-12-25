@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6eee7">
+  <title>Лингвистический анализ · Мастерская учебных игр</title>
+  <style><!--CSS--></style>
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true"><span>Аа</span><i></i><b></b></div>
+      <div class="brand-text"><h1>Лингвистический анализ</h1><p>Мастерская учебных игр</p></div>
+    </div>
+    <div class="toolbar" aria-label="Управление проектом">
+      <button id="newProject" class="tool-btn" type="button" title="Создать новый проект">Новый</button>
+      <button id="loadProject" class="tool-btn" type="button"><span aria-hidden="true">↑</span> Загрузить</button>
+      <input id="fileProject" type="file" accept=".json,application/json" hidden>
+      <button id="saveProject" class="tool-btn" type="button"><span aria-hidden="true">↓</span> Сохранить проект</button>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <button id="downloadHtml" class="tool-btn" type="button"><span aria-hidden="true">↗</span> Скачать HTML</button>
+      <button id="compactCode" class="tool-btn" type="button" aria-pressed="false">✧ Облегчить код</button>
+      <button id="copyCode" class="tool-btn primary" type="button" title="Скопировать код для Genially"><span aria-hidden="true">&lt;/&gt;</span> Для Genially</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <div class="workspace-heading">
+      <div><p class="eyebrow">ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</p><h2 id="projectTitle">Конструктор лингвистических игр</h2></div>
+      <div class="project-meta"><span id="draftStatus" role="status" aria-live="polite"></span></div>
+    </div>
+    <div class="workspace-grid">
+      <aside class="settings" aria-label="Настройки игры">
+        <nav class="tabs" id="tabBar" aria-label="Разделы редактора">
+          <button type="button" data-tab="phonetic" class="active" aria-selected="true"><span aria-hidden="true">♫</span>Фонетика</button>
+          <button type="button" data-tab="morphemic" aria-selected="false"><span aria-hidden="true">▦</span>Морфемика</button>
+          <button type="button" data-tab="morphology" aria-selected="false"><span aria-hidden="true">Аа</span>Морфология</button>
+          <button type="button" data-tab="rules" aria-selected="false"><span aria-hidden="true">⚑</span>Правила</button>
+          <button type="button" data-tab="design" aria-selected="false"><span aria-hidden="true">◐</span>Дизайн</button>
+          <button type="button" data-tab="screens" aria-selected="false"><span aria-hidden="true">▣</span>Экраны</button>
+        </nav>
+        <div class="mode-bar" id="modeBar"></div>
+        <div class="settings-scroll" id="settingsPanel"></div>
+      </aside>
+
+      <section class="preview-card" aria-label="Предпросмотр игры">
+        <div class="preview-toolbar">
+          <div class="preview-heading"><div class="live-dot" aria-hidden="true"></div><div><h3>Предпросмотр игры</h3><p>Проверьте игру глазами ученика</p></div></div>
+          <div class="preview-actions">
+            <label class="screen-label" for="previewSize">Экран<select id="previewSize"><option value="desktop">Компьютер</option><option value="tablet">Планшет</option><option value="phone">Телефон</option></select></label>
+            <label class="screen-label" for="previewScreen">Просмотр<select id="previewScreen"><option value="task">Задание</option><option value="test">Тест всей игры</option><option value="title">Титульный экран</option><option value="win">Победа</option><option value="lose">Поражение</option></select></label>
+            <button type="button" class="small refresh" id="previewRefresh" title="Перезапустить предпросмотр" aria-label="Перезапустить предпросмотр">↻</button>
+          </div>
+        </div>
+        <div class="preview-stage" id="previewHost">
+          <iframe id="gamePreview" title="Интерактивный предпросмотр игры" sandbox="allow-scripts"></iframe>
+        </div>
+        <p class="preview-tip"><span aria-hidden="true">ⓘ</span> Предпросмотр использует тот же игровой код, что и HTML и Genially. Проверьте адаптивность на разных экранах.</p>
+        <div id="validation" class="validation-status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="copyright"><span>Все права защищены и принадлежат Гальмиз Марии Александровне</span><span>Лингвистический анализ</span></footer>
+  <!--MODEL-->
+  <!--RUNTIME-->
+  <!--EDITOR-->
+</body>
+</html>

@@ -1,707 +1,992 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ПРО Конструктор - Разборы</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #0a110e;
-            --bg-panel: #112119; --bg-inner: #0b1511;
-            --gold: #d4b572; --gold-dim: #9a8451; --gold-hover: #f3d48d;
-            --text-light: #d1dad6; --border-color: #233b2d;
-            --font-title: 'Cinzel', serif;
-            --font-text: 'Playfair Display', serif;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6eee7">
+  <title>Лингвистический анализ · Мастерская учебных игр</title>
+  <style>:root {
+  color-scheme:light;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --ink:#343244;--muted:#777286;--paper:#fff;--line:#e4dfe8;--accent:#785a9c;--accent-dark:#644982;--accent-light:#f3eefb;--green:#4a8f81;--danger:#a63757;--radius:17px;
+  --shadow:0 12px 40px rgba(73,48,92,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{min-height:100%}
+body {
+  margin:0;color:var(--ink);min-width:320px;min-height:100vh;
+  background:
+    radial-gradient(ellipse at 9% 0%, #efd7cc 0%, transparent 42%),
+    radial-gradient(ellipse at 86% 16%, #e6dcf8 0%, transparent 43%),
+    radial-gradient(ellipse at 97% 98%, #cae7dd 0%, transparent 46%),
+    linear-gradient(128deg,#f9f3ed 0%,#f4f1f8 50%,#e0efe8 100%);
+  background-attachment: fixed;
+}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.24;background-image:radial-gradient(#a99ab3 .65px,transparent .65px);background-size:20px 20px;mask-image:linear-gradient(180deg,#000 0%,transparent 100%)}
+button,input,textarea,select{font:inherit}
+button{color:inherit;border:1px solid var(--line);border-radius:9px;min-height:35px;padding:8px 12px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s;font-weight:650;font-size:13px;line-height:1.2}
+button:not(:disabled):hover{background:#f6f0fb;border-color:#c8b7d8;box-shadow:0 2px 6px #775b9514}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #c1a8da;outline-offset:2px}
+.primary{color:#fff!important;background:linear-gradient(120deg,#78579c,#8b689f)!important;border-color:#76548f!important;box-shadow:0 3px 7px #79579b26}
+.primary:hover:not(:disabled){background:linear-gradient(120deg,#654184,#79548e)!important;border-color:#60417c!important}
+.mini,.small{font-size:12px;padding:7px 10px;min-height:32px}
+.danger{color:var(--danger);background:#fff7f9;border-color:#edd3dd}
+.danger:hover:not(:disabled){background:#fce7ec;border-color:#db9eb3}
+.wide{width:100%;grid-column:1/-1}
+.appbar {
+  position:sticky;top:0;z-index:10;min-height:72px;padding:12px 25px;display:flex;align-items:center;justify-content:space-between;gap:15px;
+  background:linear-gradient(115deg,#ffffffed,#fcfcffee);border-bottom:1px solid #e6dfe7;backdrop-filter:blur(16px);box-shadow:0 4px 18px #4e3d640a;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:264px;flex-shrink:0}
+.brand-icon{width:45px;height:45px;border-radius:13px;background:linear-gradient(140deg,#f2d9c9,#dbc5ef);position:relative;flex:0 0 auto;box-shadow:inset 0 1px 1px #fff8,0 2px 8px #9267a52c;display:grid;place-items:center}
+.brand-icon span{font-size:20px;font-weight:780;letter-spacing:-1.6px;color:#764e8c;transform:translateY(-3px)}
+.brand-icon i,.brand-icon b{display:block;position:absolute;border-radius:2px;height:2px;background:#865c9e;left:11px;right:11px;bottom:9px}
+.brand-icon b{left:16px;right:16px;bottom:13px}
+.brand h1{font-size:19px;font-weight:780;letter-spacing:-.7px;margin:0 0 4px;line-height:1.1}
+.brand p{text-transform:uppercase;letter-spacing:1.45px;font-size:9px;font-weight:700;color:#897990;margin:0}
+.toolbar{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.tool-btn{white-space:nowrap;min-height:38px;padding:8px 12px;background:#fff8}
+.tool-btn span{font-size:14px;color:#8f749e;margin-right:2px}
+.tool-btn.primary span{color:white}
+.tool-divider{background:var(--line);width:1px;height:32px;margin:0 4px}
+.workspace{max-width:1800px;margin:0 auto;padding:18px 24px 10px}
+.workspace-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:0 0 13px}
+.eyebrow{font-size:10px;font-weight:780;letter-spacing:1.6px;color:#987f93;margin:0 0 6px;text-transform:uppercase}
+.workspace-heading h2{font-size:23px;font-weight:780;letter-spacing:-.6px;margin:0;overflow-wrap:anywhere}
+.project-meta{display:flex;align-items:flex-end;justify-content:flex-end;flex-wrap:wrap;gap:10px;text-align:right;font-size:11px;color:#7f7186}
+.project-meta>span:not(:empty){border-radius:20px;background:#ffffffa8;padding:5px 10px;border:1px solid #e6dfe7}
+.workspace-grid{display:grid;grid-template-columns:minmax(350px,435px) minmax(0,1fr);align-items:start;gap:18px}
+.settings,.preview-card{border:1px solid #e2dce7;background:linear-gradient(150deg,#ffffffef,#fdfbffee);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.settings{min-width:0;display:flex;flex-direction:column;max-height:calc(100vh - 156px);position:sticky;top:91px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px 9px;background:linear-gradient(155deg,#f9eef0,#f1edf9);border-bottom:1px solid #e7dfeb}
+.tabs button{background:transparent;border-color:transparent;padding:7px 5px;min-width:0;font-size:11px;display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;gap:5px;color:#8c7798;white-space:nowrap}
+.tabs button span{font-size:16px;color:#a38bb5;font-weight:680;line-height:1}
+.tabs button.active,.tabs button[aria-selected="true"]{background:#fff;border:1px solid #e4d9ed;color:#795697;box-shadow:0 3px 7px #53326e0d}
+.tabs button.active span,.tabs button[aria-selected="true"] span{color:#865ba4}
+.mode-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid #ece5ef;background:#fdfbff}
+.mode-bar:empty{display:none}
+.mode-toggle{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;background:#f8f2fb;border:1px solid #e5daec;border-radius:15px;padding:5px 9px}
+.mode-toggle.active,.mode-toggle[aria-pressed=true]{color:#fff;background:#8b6ca5;border-color:#8b6ca5}
+.settings-scroll{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#d7c6de transparent;overscroll-behavior:contain}
+.settings-scroll h2,.settings-scroll h3,.settings-scroll h4{letter-spacing:-.25px}
+.settings-scroll>h2,.settings-scroll>h3{margin:14px 16px 7px;font-size:20px}
+.settings-scroll>p{margin:6px 16px 12px}
+.settings-scroll>div:first-child:not(.section-card){margin-top:0}
+.section-card{padding:12px 16px 14px;border-bottom:1px solid #eee8f0;min-width:0}
+.section-card:last-child{border-bottom:0}
+.section-card h2,.section-card h3,.section-card h4{margin:0 0 7px;font-weight:780;color:#493b55}
+.section-card h2{font-size:18px}.section-card h3{font-size:16px}.section-card h4{font-size:14px}
+.section-card p{margin:5px 0 8px;line-height:1.4}
+.section-card .hint{margin:4px 0}
+.section-card>button{margin:4px 0}
+.field{display:grid;gap:5px;min-width:0;font-size:12px;font-weight:680;color:#685d73;margin:8px 0}
+.field label,.field>span:first-child{font-size:12px;font-weight:700}
+.field-row,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.field-row .field,.split .field{margin:4px 0}
+.settings-scroll input:not([type=checkbox]):not([type=radio]):not([type=color]),.settings-scroll select,.settings-scroll textarea,#previewSize,#previewScreen {
+  width:100%;min-width:0;border:1px solid #ded5e5;border-radius:8px;background:#fdfbff;color:var(--ink);padding:8px 10px;min-height:36px;line-height:1.35;font-size:13px;
+}
+.settings-scroll textarea{min-height:65px;resize:vertical}
+.settings-scroll input::placeholder,.settings-scroll textarea::placeholder{color:#a397ae}
+.settings-scroll input[type=file]{font-size:11px;padding:4px!important;min-height:35px!important}
+input::file-selector-button{border:1px solid #dacce6;color:#805b9b;background:#f5eef9;border-radius:6px;padding:6px 8px;font-weight:650;cursor:pointer;margin-right:7px;font-size:11px}
+input[type=checkbox],input[type=radio]{accent-color:#8862a6;cursor:pointer;width:16px;height:16px;flex-shrink:0;margin:0}
+input[type=color]{width:44px;height:31px;border:none;padding:0;background:transparent;cursor:pointer}
+input[type=color]::-webkit-color-swatch{border:1px solid #bcaec8;border-radius:6px}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.settings-scroll input[type=range]{appearance:none;display:block;padding:0!important;min-height:8px!important;height:7px;margin:7px 0 10px;background:linear-gradient(90deg,#d4b8ce,#b6a5d6)!important;border:0!important;border-radius:20px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;border:2px solid #fff;background:#8964a8;box-shadow:0 1px 5px #64488355}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:2px solid #fff;background:#8964a8;box-shadow:0 1px 5px #64488355}
+.upload-row,.action-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:7px 0;min-width:0}
+.action-row>button{flex:1}
+.upload-row>input{flex:1;min-width:80px!important;width:auto!important}
+.upload-row>button{flex:0 0 auto}
+.upload-row img,.asset-preview,.settings-scroll img.preview{max-width:100%;width:auto;max-height:115px;object-fit:contain;display:block;border:1px solid #e1d7e8;border-radius:8px;padding:4px;background:#f6f0f8}
+.hint{font-size:11px;color:#877991;line-height:1.45;font-weight:500;overflow-wrap:anywhere}
+.task-list{display:grid;gap:6px;max-height:38vh;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:2px}
+.task-card{display:flex;gap:7px;flex-wrap:wrap;align-items:center;border:1px solid #e4dce9;border-radius:10px;background:linear-gradient(120deg,#fff,#fbf7fb);padding:8px 10px;min-width:0;font-size:12px;line-height:1.35}
+.task-card.active,.task-card[aria-current=true],.task-card.selected{border-color:#bca2d1;box-shadow:0 0 0 2px #e9dff2;background:#fcf9fe}
+.task-card>span:first-child,.task-card strong{min-width:0;overflow-wrap:anywhere}
+.task-card>button{flex:0 0 auto;min-height:28px;font-size:11px;padding:5px 7px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:24px;padding:5px 8px;border-radius:20px;border:1px solid #e4d7ed;background:#f5eef9;color:#866998;font-size:11px;font-weight:700;line-height:1.2}
+.chip.active,.chip.selected{background:#8c68a5;border-color:#8c68a5;color:#fff}
+.row-item{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 8px;background:#fcf9fe;border:1px solid #e7dfee;border-radius:8px;margin:5px 0;font-size:12px;min-width:0}
+.row-item>input,.row-item>select{flex:1;width:auto!important;min-width:55px!important;padding:5px 7px!important;min-height:30px!important;font-size:12px!important}
+.row-item>label{flex:1;min-width:90px;font-size:11px;font-weight:650}
+.row-item>button{min-height:28px;font-size:11px;padding:5px 7px}
+.settings-scroll details{border:1px solid #e4dce9;border-radius:9px;padding:8px 10px;margin:7px 0;background:#fcf9fe}
+.settings-scroll summary{cursor:pointer;font-size:12px;font-weight:700;color:#846a96}
+.settings-scroll output{font-feature-settings:"tnum";color:#805ba0;background:#f4edf9;border:1px solid #e6dbef;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:700}
+.preview-card{min-width:0;padding:16px}
+.preview-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.preview-heading{display:flex;gap:9px;align-items:center;min-width:155px}
+.preview-heading h3{margin:0;font-size:17px;letter-spacing:-.3px}
+.preview-heading p{margin:4px 0 0;font-size:11px;color:var(--muted)}
+.live-dot{width:9px;height:9px;border-radius:50%;background:#68b39f;box-shadow:0 0 0 4px #dff1e8;flex:0 0 auto}
+.preview-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.screen-label{display:flex;gap:6px;align-items:center;font-size:11px;color:#89798f}
+#previewSize,#previewScreen{min-height:34px;width:auto;padding:6px 9px;font-size:12px;background:#f9f6fc}
+.preview-actions .refresh{width:34px;height:34px;padding:0;min-height:34px;font-size:18px;color:#8c68a6}
+.preview-stage{display:flex;align-items:center;justify-content:center;padding:11px;border:1px solid #e3dce8;overflow:auto;border-radius:12px;background:radial-gradient(#c0accb .8px,transparent .8px) 0 0/14px 14px,linear-gradient(145deg,#ede5f1,#f5edeb);min-height:190px}
+#gamePreview{width:100%;aspect-ratio:16/9;height:auto;display:block;border:0;border-radius:9px;background:#fff;box-shadow:0 7px 18px #624f7527;flex:0 0 auto;max-width:100%}
+.preview-stage[data-size="tablet"] #gamePreview,.preview-stage.tablet #gamePreview,#gamePreview[data-device=tablet]{width:min(100%,768px);aspect-ratio:4/3}
+.preview-stage[data-size="phone"] #gamePreview,.preview-stage[data-size="mobile"] #gamePreview,.preview-stage.phone #gamePreview,.preview-stage.mobile #gamePreview,#gamePreview[data-device=phone],#gamePreview[data-device=mobile]{width:min(100%,390px);aspect-ratio:9/16}
+.preview-tip{color:#887b92;font-size:11px;line-height:1.5;margin:12px 0}
+.preview-tip span{color:#936aa9;font-size:14px;margin-right:4px}
+.validation-status{font-size:12px;line-height:1.45;margin:7px 0;color:#6b5382;overflow-wrap:anywhere}
+.validation-status:not(:empty){background:#f5eff9;padding:9px 11px;border:1px solid #e8deee;border-radius:8px}
+.validation-status[data-error=true],.validation-status.error{color:#a73558;background:#fff2f5;border-color:#efc9d6}
+.validation-status ul{padding-left:20px;margin:4px 0}
+.copyright{max-width:1800px;margin:0 auto;padding:16px 24px 22px;display:flex;justify-content:space-between;gap:14px;font-size:10px;line-height:1.4;color:#8c7d96}
+@media(min-width:1200px){.preview-card{position:sticky;top:91px}}
+@media(max-width:1170px){.appbar{gap:10px;padding:12px 18px;position:relative;align-items:flex-start}.toolbar{gap:5px}.tool-btn{font-size:11px;padding:8px 9px;min-height:34px}.workspace{padding:18px 16px 8px}.settings{max-height:calc(100vh - 160px);top:12px}.workspace-grid{grid-template-columns:minmax(310px,365px) minmax(0,1fr);gap:12px}.preview-toolbar{flex-wrap:wrap}.preview-card{padding:12px}.preview-actions{justify-content:flex-start}}
+@media(max-width:780px){.appbar{display:block;padding:12px}.brand{margin-bottom:11px}.toolbar{justify-content:flex-start}.tool-divider{display:none}.workspace{padding:14px 10px}.workspace-heading{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:12px}.workspace-heading h2{font-size:20px}.project-meta{justify-content:flex-start;text-align:left}.workspace-grid{display:flex;flex-direction:column}.settings,.preview-card{width:100%;position:relative;top:auto;max-height:none}.settings-scroll{max-height:none;overflow:visible}.preview-stage{padding:5px}.preview-toolbar{gap:9px}.section-card{padding:12px 13px}.copyright{padding:15px 12px;flex-direction:column;gap:6px}}
+@media(max-width:430px){.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.tool-btn{white-space:normal}.tool-btn.primary{grid-column:2}.brand h1{font-size:18px}.tabs{gap:2px;padding:7px 4px}.tabs button{font-size:10px}.screen-label{flex-wrap:wrap}.preview-heading{min-width:0}.preview-actions{width:100%;justify-content:space-between}.preview-card{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-        body {
-            margin: 0;
-            padding: 20px; background: var(--bg-dark); color: var(--text-light);
-            font-family: var(--font-text); display: flex; flex-direction: column; align-items: center;
-            min-height: 100vh; box-sizing: border-box;
-        }
-
-        h1 { font-family: var(--font-title); color: var(--gold); text-align: center; letter-spacing: 2px; margin-bottom: 5px;
-        }
-        .subtitle { color: var(--gold-dim); margin-bottom: 25px; text-align: center; font-style: normal;
-        }
-
-        .editor-container { display: flex; gap: 20px; max-width: 1400px; width: 100%; flex-wrap: wrap;
-        align-items: flex-start; }
-        .panel { background: var(--bg-panel); border: 2px solid var(--border-color); border-radius: 8px;
-        padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); flex: 1; min-width: 400px;
-        }
-        .preview-panel { flex: 1.2; display: flex; flex-direction: column;
-        }
-
-        .panel-title { font-family: var(--font-title); color: var(--gold); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;
-        margin-top: 0; margin-bottom: 20px; font-size: 18px; text-align: center; text-transform: uppercase;
-        }
-
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;
-        }
-        .tab-btn { background: transparent; border: 1px solid var(--gold-dim); color: var(--gold);
-        padding: 8px 15px; font-family: var(--font-title); font-size: 13px; cursor: pointer; transition: all 0.3s; border-radius: 4px; flex: 1; min-width: 100px; text-align: center;
-        }
-        .tab-btn.active, .tab-btn:hover { background: var(--gold); color: var(--bg-dark);
-        box-shadow: 0 0 10px rgba(212, 181, 114, 0.3); }
-
-        label { display: block;
-        margin: 15px 0 5px; font-family: var(--font-title); font-size: 12px; color: var(--gold-dim);
-        letter-spacing: 1px;}
-        input, select, textarea { width: 100%; padding: 10px; background: var(--bg-inner);
-        border: 1px solid var(--border-color); color: var(--text-light); font-family: var(--font-text); font-size: 15px; box-sizing: border-box; border-radius: 4px;
-        }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold);
-        }
-
-        .btn { background: var(--gold); border: none; color: var(--bg-dark); padding: 12px 20px;
-        font-family: var(--font-title); font-weight: bold; border-radius: 4px; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 15px; text-transform: uppercase;
-        }
-        .btn:hover { background: var(--gold-hover);
-        }
-
-        .row-item { display: flex; gap: 10px; margin-bottom: 10px; background: var(--bg-inner); padding: 10px;
-        border: 1px solid var(--border-color); border-radius: 4px; align-items: center;}
-        .row-item input[type="text"], .row-item select { flex: 1;
-        margin: 0; }
-        .del-btn { background: none; border: none; color: #a30000; font-size: 18px;
-        cursor: pointer; font-weight: bold; }
-
-        .section-content { display: none;
-        } .section-content.active { display: block; }
-        iframe { width: 100%; height: 650px;
-        border: 2px dashed var(--gold-dim); border-radius: 8px; background: #000; }
-        .action-row { display: flex;
-        gap: 10px; margin-top: 20px; }
-        .hint { font-size: 12px; color: var(--gold-dim); margin-top: 5px;
-        font-style: italic;}
-
-        .color-settings {
-            margin-top: 25px;
-            padding-top: 15px;
-            border-top: 1px dashed var(--border-color);
-        }
-        .color-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        .color-picker-wrapper {
-            display: flex;
-            flex-direction: column;
-        }
-        .color-picker-wrapper label {
-            margin: 0 0 4px 0;
-            font-size: 10px;
-        }
-        .color-picker-wrapper input[type="color"] {
-            padding: 0;
-            height: 35px;
-            cursor: pointer;
-            border: 1px solid var(--border-color);
-        }
-    </style>
+/* Stacked phonetic/morpheme rows keep the longer labels readable. */
+.section-card.row-item{display:block;padding:9px 10px}
+.section-card.row-item .action-row>strong{margin-right:auto}
+.section-card.row-item>.field{width:100%;margin:7px 0}
+.section-card.row-item .field-row{width:100%}
+.task-card>.task-name{flex:1;min-width:60px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:inherit;padding:5px;font-weight:650;cursor:pointer}
+.task-card[data-active="true"]{border:1px solid #8e6ab9;background:#f1e9fa}
+.upload-row img[hidden]{display:none}
+.settings-scroll details>summary{cursor:pointer;font-size:13px;font-weight:700;color:#5d407b;margin:8px 0}
+.settings-scroll details textarea{width:100%;margin:5px 0}
+dialog{max-width:min(90vw,640px);border:1px solid #d8c8ed;border-radius:16px;padding:20px;background:#fff;color:#332d40}
+dialog textarea{width:100%;box-sizing:border-box;font:12px monospace}
+@media(min-width:1200px) and (min-height:790px){.settings{max-height:calc(100vh - 213px)}.copyright{padding:10px 24px 12px}}
+</style>
 </head>
 <body>
-
-    <h1>Конструктор для лингвистического анализа</h1>
-    <div class="subtitle">Автор: Гальмиз Мария Александровна</div>
-
-    <div class="editor-container">
-        
-        <div class="panel">
-            <div class="panel-title">Настройки задания</div>
-            <div class="tabs">
-                <div class="tab-btn active" onclick="switchTab('phonetic')">Фонетика</div>
-     
-                <div class="tab-btn" onclick="switchTab('morphemic')">Морфемика</div>
-                <div class="tab-btn" onclick="switchTab('morphology')">Морфология</div>
-            </div>
-
-            <div id="tab-phonetic" class="section-content active">
-                <label>Слово:</label> <input type="text" id="ph_word" value="ёлка" oninput="updatePreview()">
-       
-                <label>Слоги, ударение (текстом):</label> <input type="text" id="ph_syl" value="ёл-ка, 2 слога" oninput="updatePreview()">
-                
-                <label>Буквы, звуки и характеристики:</label>
-                <div class="hint">Ученик введет характеристику текстом.
-Порядок слов (глухой, парный = парный, глухой) в ответе ученика не имеет значения!</div>
-                <div id="ph_container"></div>
-                <button class="btn" style="background:transparent; border:1px dashed var(--gold); color:var(--gold);"
-onclick="addPhRow()">+ Буква</button>
-
-                <div style="display: flex; gap: 10px; margin-top: 15px;">
-                    <div style="flex: 1;">
-                        <label>Количество букв:</label>
-                        <input type="number" id="ph_letters" value="4" oninput="updatePreview()">
-                    </div>
-                    <div style="flex: 1;">
-                        <label>Количество звуков:</label>
-                        <input type="number" id="ph_sounds" value="5" oninput="updatePreview()">
-                    </div>
-                </div>
-            </div>
-
-            <div id="tab-morphemic" class="section-content">
-                <label>Слово (ученик увидит его слитно):</label>
-                <div class="hint">Разбейте слово на морфемы и отметьте, входит ли часть в основу.
-Система сама «склеит» их для ученика.</div>
-                <div id="mo_container"></div>
-                <button class="btn" style="background:transparent; border:1px dashed var(--gold); color:var(--gold);"
-onclick="addMoRow()">+ Часть слова</button>
-            </div>
-
-            <div id="tab-morphology" class="section-content">
-                <label>Слово из текста:</label> <input type="text" id="ml_word" value="красивым" oninput="updatePreview()">
-                <label>Часть речи:</label> <input type="text" id="ml_pos" value="прилагательное" oninput="updatePreview()">
-             
-                <label>Начальная форма:</label> <input type="text" id="ml_base" value="красивый" oninput="updatePreview()">
-                
-                <label>Постоянные признаки (через запятую):</label>
-                <div class="hint">Например: качественное</div>
-                <input type="text" id="ml_const" value="качественное" oninput="updatePreview()">
-                
-  
-                <label>Непостоянные признаки (через запятую):</label>
-                <div class="hint">Например: полная форма, ед.
-число, м. род, Т. п.</div>
-                <input type="text" id="ml_nonconst" value="полная форма, единственное число, мужской род, Творительный падеж" oninput="updatePreview()">
-                
-                <label>Синтаксическая роль:</label> <input type="text" id="ml_role" value="определение" oninput="updatePreview()">
-                
-               
-                <label>Ложные варианты (чтобы запутать ученика, через запятую):</label>
-                <input type="text" id="ml_fake" value="существительное, глагол, женский род, сказуемое, относительное" oninput="updatePreview()">
-            </div>
-
-            <div class="color-settings">
-                <div style="font-family: var(--font-title); color: var(--gold); font-size: 13px; margin-bottom: 10px; text-transform: uppercase; 
-text-align: center; letter-spacing: 1px;">Оформление игры (для Genially)</div>
-                <div class="color-grid">
-                    <div class="color-picker-wrapper">
-                        <label>Цвет фона:</label>
-                        <input type="color" id="clr_bg" value="#112119" oninput="updatePreview()">
-   
-                    </div>
-                    <div class="color-picker-wrapper">
-                        <label>Основной цвет:</label>
-                        <input type="color" id="clr_gold" value="#d4b572" oninput="updatePreview()">
-         
-                    </div>
-                    <div class="color-picker-wrapper">
-                        <label>Внутренний фон:</label>
-                        <input type="color" id="clr_inner" value="#0b1511" oninput="updatePreview()">
-               
-                    </div>
-                    <div class="color-picker-wrapper">
-                        <label>Приглушенный:</label>
-                        <input type="color" id="clr_dim" value="#9a8451" oninput="updatePreview()">
-                    </div>
-  
-                    <div class="color-picker-wrapper">
-                        <label>Цвет текста:</label>
-                        <input type="color" id="clr_text" value="#d1dad6" oninput="updatePreview()">
-                    </div>
-        
-                    <div class="color-picker-wrapper">
-                        <label>Границы элементов:</label>
-                        <input type="color" id="clr_border" value="#233b2d" oninput="updatePreview()">
-                    </div>
-              
-                    <div class="color-picker-wrapper" style="grid-column: span 2;">
-                        <label>Цвет выделения (Hover):</label>
-                        <input type="color" id="clr_hover" value="#f3d48d" oninput="updatePreview()">
-                    </div>
-                
-</div>
-            </div>
-
-            <div class="action-row">
-                <button class="btn" style="background: var(--bg-inner);
-color: var(--gold); border: 1px solid var(--gold);" onclick="updatePreview()">🔄 Обновить</button>
-                <button class="btn" id="copyBtn" onclick="copyCode()">📋 Копировать код для Genially</button>
-            </div>
-            <textarea id="outputCode" style="display:none;"></textarea>
-        </div>
-
-        <div class="panel preview-panel">
-            <div class="panel-title">Предпросмотр игры</div>
-            
-<iframe id="previewFrame" srcdoc=""></iframe>
-        </div>
+  <header class="appbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true"><span>Аа</span><i></i><b></b></div>
+      <div class="brand-text"><h1>Лингвистический анализ</h1><p>Мастерская учебных игр</p></div>
     </div>
+    <div class="toolbar" aria-label="Управление проектом">
+      <button id="newProject" class="tool-btn" type="button" title="Создать новый проект">Новый</button>
+      <button id="loadProject" class="tool-btn" type="button"><span aria-hidden="true">↑</span> Загрузить</button>
+      <input id="fileProject" type="file" accept=".json,application/json" hidden>
+      <button id="saveProject" class="tool-btn" type="button"><span aria-hidden="true">↓</span> Сохранить проект</button>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <button id="downloadHtml" class="tool-btn" type="button"><span aria-hidden="true">↗</span> Скачать HTML</button>
+      <button id="compactCode" class="tool-btn" type="button" aria-pressed="false">✧ Облегчить код</button>
+      <button id="copyCode" class="tool-btn primary" type="button" title="Скопировать код для Genially"><span aria-hidden="true">&lt;/&gt;</span> Для Genially</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <div class="workspace-heading">
+      <div><p class="eyebrow">ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</p><h2 id="projectTitle">Конструктор лингвистических игр</h2></div>
+      <div class="project-meta"><span id="draftStatus" role="status" aria-live="polite"></span></div>
+    </div>
+    <div class="workspace-grid">
+      <aside class="settings" aria-label="Настройки игры">
+        <nav class="tabs" id="tabBar" aria-label="Разделы редактора">
+          <button type="button" data-tab="phonetic" class="active" aria-selected="true"><span aria-hidden="true">♫</span>Фонетика</button>
+          <button type="button" data-tab="morphemic" aria-selected="false"><span aria-hidden="true">▦</span>Морфемика</button>
+          <button type="button" data-tab="morphology" aria-selected="false"><span aria-hidden="true">Аа</span>Морфология</button>
+          <button type="button" data-tab="rules" aria-selected="false"><span aria-hidden="true">⚑</span>Правила</button>
+          <button type="button" data-tab="design" aria-selected="false"><span aria-hidden="true">◐</span>Дизайн</button>
+          <button type="button" data-tab="screens" aria-selected="false"><span aria-hidden="true">▣</span>Экраны</button>
+        </nav>
+        <div class="mode-bar" id="modeBar"></div>
+        <div class="settings-scroll" id="settingsPanel"></div>
+      </aside>
 
-    <script>
-        let currentTab = 'phonetic';
-
-        function switchTab(tab) {
-            currentTab = tab;
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
-            event.target.classList.add('active');
-       
-            document.getElementById('tab-' + tab).classList.add('active');
-            updatePreview();
+      <section class="preview-card" aria-label="Предпросмотр игры">
+        <div class="preview-toolbar">
+          <div class="preview-heading"><div class="live-dot" aria-hidden="true"></div><div><h3>Предпросмотр игры</h3><p>Проверьте игру глазами ученика</p></div></div>
+          <div class="preview-actions">
+            <label class="screen-label" for="previewSize">Экран<select id="previewSize"><option value="desktop">Компьютер</option><option value="tablet">Планшет</option><option value="phone">Телефон</option></select></label>
+            <label class="screen-label" for="previewScreen">Просмотр<select id="previewScreen"><option value="task">Задание</option><option value="test">Тест всей игры</option><option value="title">Титульный экран</option><option value="win">Победа</option><option value="lose">Поражение</option></select></label>
+            <button type="button" class="small refresh" id="previewRefresh" title="Перезапустить предпросмотр" aria-label="Перезапустить предпросмотр">↻</button>
+          </div>
+        </div>
+        <div class="preview-stage" id="previewHost">
+          <iframe id="gamePreview" title="Интерактивный предпросмотр игры" sandbox="allow-scripts"></iframe>
+        </div>
+        <p class="preview-tip"><span aria-hidden="true">ⓘ</span> Предпросмотр использует тот же игровой код, что и HTML и Genially. Проверьте адаптивность на разных экранах.</p>
+        <div id="validation" class="validation-status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="copyright"><span>Все права защищены и принадлежат Гальмиз Марии Александровне</span><span>Лингвистический анализ</span></footer>
+  <script>
+// Linguistic project model; all text is data, never executable code or markup.
+const ANALIZ_TYPES = Object.freeze(['phonetic','morphemic','morphology']);
+const ANALIZ_MORPHEMES = Object.freeze(['prefix','root','suffix','ending','postfix','link','zero']);
+const ANALIZ_TYPE_LABEL = Object.freeze({phonetic:'Фонетика',morphemic:'Морфемика',morphology:'Морфология'});
+let analizUidCounter=0;
+function uid(){
+  try { if(typeof globalThis.crypto?.randomUUID==='function')return 'task-'+globalThis.crypto.randomUUID(); } catch(_){}
+  return 'task-'+Date.now().toString(36)+'-'+(++analizUidCounter).toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
+const analizString=(v,fallback='')=>typeof v==='string'?v.normalize('NFC'):fallback;
+const analizTrim=v=>analizString(v).trim();
+function analizSound(v){
+  let s=analizTrim(v).replace(/[’‘ʼ′`´]/g,"'");
+  if(s.startsWith('[')&&s.endsWith(']'))s=s.slice(1,-1).trim();
+  return s;
+}
+const analizPlainWord=v=>analizTrim(v).normalize('NFC').replace(/\u0301/g,'').replace(/[‐‑]/g,'-').replace(/[’‘ʼ′]/g,"'").toLowerCase();
+const analizKey=v=>analizPlainWord(v).replace(/ё/g,'е').replace(/\s+/gu,' ').trim();
+const analizLetters=v=>Array.from(analizTrim(v).normalize('NFC').replace(/\u0301/g,'')).filter(c=>/\p{L}/u.test(c));
+const analizOneOf=(v,allowed,fallback)=>allowed.includes(v)?v:fallback;
+function analizInt(v,d,min,max){const n=typeof v==='string'&&v.trim()===''?NaN:Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,Math.trunc(n))):d;}
+function analizCount(v,d='') {if(v==null)return d;if(typeof v==='number')return v;if(typeof v==='string'){if(v.trim()==='')return '';const n=Number(v);return Number.isFinite(n)?n:v.trim();}return d;}
+function analizBool(v,d=false){return typeof v==='boolean'?v:String(v)==='true'||v===1?true:String(v)==='false'||v===0?false:d;}
+function analizColor(v,d){return typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)?v.toLowerCase():d;}
+function analizImage(v){
+  if(typeof v!=='string'||!v)return '';
+  const m=/^data:image\/(?:png|jpeg|webp|gif);base64,/i.exec(v);
+  if(!m)return '';
+  const data=v.slice(m[0].length);
+  if(!data.length||data.length%4||data.length>Math.ceil(16*1024*1024/3)*4||!/^[a-z0-9+/]+={0,2}$/i.test(data))return '';
+  return v;
+}
+const ANALIZ_DEFAULT_SETTINGS=Object.freeze({
+  playMode:'phonetic',lives:0,timer:0,points:100,shuffle:false,feedback:'retry',
+  bg:'#112119',gold:'#d4b572',inner:'#0b1511',dim:'#9a8451',text:'#d1dad6',border:'#233b2d',hover:'#f3d48d',
+  font:'Georgia, serif',size:18,wordSize:32,buttonSize:14,bgImage:'',heroImage:'',
+  titleEnabled:false,title:'Лингвистический разбор',description:'Выполни разбор слова и проверь свои знания!',titleImage:'',
+  finalEnabled:true,winTitle:'Отличная работа!',winText:'Разбор выполнен. Ты справился!',winImage:'',
+  loseTitle:'Попробуй ещё раз!',loseText:'Не сдавайся: повтори правила и начни заново.',loseImage:'',showProgress:true,compactCode:false
+});
+function analizSettings(raw={}){
+  const d=ANALIZ_DEFAULT_SETTINGS,r=raw&&typeof raw==='object'?raw:{};
+  const result={...d};
+  result.playMode=analizOneOf(r.playMode,['all',...ANALIZ_TYPES],d.playMode);
+  result.feedback=analizOneOf(r.feedback,['retry','highlight','reveal'],d.feedback);
+  result.lives=analizInt(r.lives,d.lives,0,99);result.timer=analizInt(r.timer,d.timer,0,86400);result.points=analizInt(r.points,d.points,0,10000);
+  result.size=analizInt(r.size,d.size,12,40);result.wordSize=analizInt(r.wordSize,d.wordSize,16,56);result.buttonSize=analizInt(r.buttonSize,d.buttonSize,10,28);
+  for(const k of ['shuffle','titleEnabled','finalEnabled','showProgress','compactCode'])result[k]=analizBool(r[k],d[k]);
+  for(const k of ['bg','gold','inner','dim','text','border','hover'])result[k]=analizColor(r[k],d[k]);
+  const font=analizTrim(r.font);if(font.length<=120&&/^[\p{L}\p{N} ,.'"_-]+$/u.test(font))result.font=font;
+  for(const k of ['title','description','winTitle','winText','loseTitle','loseText'])result[k]=analizString(r[k],d[k]);
+  for(const k of ['bgImage','heroImage','titleImage','winImage','loseImage'])result[k]=analizImage(r[k]);
+  return result;
+}
+function newTask(type='phonetic'){
+  type=analizOneOf(type,ANALIZ_TYPES,'phonetic');
+  const common={id:uid(),type,word:'',context:'',explanation:''};
+  if(type==='phonetic')return {...common,syl:'',stress:0,rows:[],letters:'',sounds:'',phMode:'text'};
+  if(type==='morphemic')return {...common,rows:[],moMode:'guided'};
+  return {...common,pos:'',base:'',const:'',nonconst:'',role:'',fake:''};
+}
+function defaultProject(){
+  const phonetic={...newTask('phonetic'),word:'ёлка',syl:'ёл-ка, 2 слога|ёл-ка',stress:1,letters:4,sounds:5,rows:[
+    {l:'ё',s:"й'",c:'согласный, звонкий непарный, сонорный, мягкий непарный'},
+    {l:'',s:'о',c:'гласный, ударный'},
+    {l:'л',s:'л',c:'согласный, звонкий непарный, сонорный, твёрдый парный'},
+    {l:'к',s:'к',c:'согласный, глухой парный, твёрдый парный'},
+    {l:'а',s:'а',c:'гласный, безударный'}
+  ],explanation:'Буква ё в начале слова обозначает два звука [й’] и [о]. Поэтому в слове четыре буквы и пять звуков.'};
+  const morphemic={...newTask('morphemic'),word:'подснежники',rows:[{p:'под',t:'prefix',s:true},{p:'снеж',t:'root',s:true},{p:'ник',t:'suffix',s:true},{p:'и',t:'ending',s:false}],explanation:'Под- — приставка, -снеж- — корень, -ник- — суффикс, -и — окончание; основа подснежник-.'};
+  const morphology={...newTask('morphology'),word:'красивым',context:'Мы любовались красивым закатом.',pos:'прилагательное',base:'красивый',const:'качественное',nonconst:'полная форма, единственное число, мужской род, творительный падеж',role:'определение',fake:'существительное, глагол, женский род, сказуемое, относительное',explanation:'Прилагательное красивым согласуется с существительным закатом в творительном падеже, единственном числе и мужском роде.'};
+  return {format:'linguistic-analysis-project',version:1,tasks:[phonetic,morphemic,morphology],activeType:'phonetic',activeId:phonetic.id,settings:{...ANALIZ_DEFAULT_SETTINGS},compactCode:false};
+}
+function analizNormalizeTask(raw){
+  if(!raw||typeof raw!=='object'||!ANALIZ_TYPES.includes(raw.type))throw new Error('В проекте есть задание неизвестного типа.');
+  const t=newTask(raw.type);
+  if(typeof raw.id==='string'&&/^[a-z0-9._:-]{1,128}$/i.test(raw.id))t.id=raw.id;
+  for(const k of ['word','context','explanation'])t[k]=analizString(raw[k]);
+  if(t.type==='phonetic'){
+    t.syl=analizString(raw.syl);t.stress=analizCount(raw.stress,0);if(t.stress==='')t.stress=0;
+    t.rows=(Array.isArray(raw.rows)?raw.rows:[]).map(r=>({l:analizTrim(r?.l),s:analizSound(r?.s),c:analizTrim(r?.c)}));
+    t.letters=analizCount(raw.letters);t.sounds=analizCount(raw.sounds);
+    t.phMode=analizOneOf(raw.phMode,['text','choice'],'text');
+  }else if(t.type==='morphemic'){
+    t.rows=(Array.isArray(raw.rows)?raw.rows:[]).map(r=>({p:analizTrim(r?.p),t:analizString(r?.t),s:analizBool(r?.s)}));
+    if(raw.word==null)t.word=t.rows.map(r=>r.p).join('');
+    t.moMode=analizOneOf(raw.moMode,['guided','free'],'guided');
+  }else for(const k of ['pos','base','const','nonconst','role','fake'])t[k]=analizString(raw[k]);
+  return t;
+}
+function normalizeProject(raw){
+  if(raw==null)return defaultProject();
+  if(typeof raw!=='object'||raw.format!=='linguistic-analysis-project'||Number(raw.version)!==1||!Array.isArray(raw.tasks))throw new Error('Неверный формат проекта «Лингвистический разбор» (версия 1).');
+  const ids=new Set(),tasks=raw.tasks.map(r=>{const t=analizNormalizeTask(r);while(ids.has(t.id))t.id=uid();ids.add(t.id);return t;});
+  const wanted=tasks.find(t=>t.id===raw.activeId);
+  const activeType=analizOneOf(raw.activeType,ANALIZ_TYPES,wanted?.type||tasks[0]?.type||'phonetic');
+  const activeId=wanted?.type===activeType?wanted.id:tasks.find(t=>t.type===activeType)?.id||'';
+  const settings=analizSettings(raw.settings);
+  const compactCode=analizBool(raw.compactCode,settings.compactCode);settings.compactCode=compactCode;
+  return {format:'linguistic-analysis-project',version:1,tasks,activeType,activeId,settings,compactCode};
+}
+function analizGroups(value){return analizString(value).split(',').map(s=>s.trim()).filter(Boolean).map(s=>s.split('|').map(v=>v.trim()).filter(Boolean));}
+function analizAlternatives(value){return analizString(value).split('|').map(a=>a.trim());}
+function analizInteger(value,min=0){return value!==''&&value!=null&&Number.isInteger(Number(value))&&Number(value)>=min;}
+function analizWholeWord(context,word){
+  const text=analizKey(context),target=analizKey(word);
+  if(!target)return false;
+  const escape=s=>s.replace(/[.*+?^{}$()|\[\]\\]/g,'\\$&');
+  return new RegExp('(?:^|[^\\p{L}\\p{M}\\p{N}\\-])'+escape(target)+'(?=$|[^\\p{L}\\p{M}\\p{N}\\-])','u').test(text);
+}
+function validateTask(t){
+  const errors=[];
+  if(!t||!ANALIZ_TYPES.includes(t.type))return ['Неизвестный тип задания.'];
+  const word=analizPlainWord(t.word),letterList=analizLetters(t.word);
+  if(!word||!letterList.length)errors.push('Введите слово.');
+  else if(/\s/u.test(word)||!/^[\p{L}\p{M}]+(?:[-'][\p{L}\p{M}]+)*$/u.test(word))errors.push('Введите одно слово без внешних знаков препинания.');
+  if(t.type==='phonetic'){
+    const syl=analizAlternatives(t.syl);
+    if(!syl.length||syl.some(a=>!a))errors.push('Заполните слоги и варианты ответа без пустых альтернатив.');
+    const vowelCount=letterList.filter(l=>/[аеёиоуыэюя]/iu.test(l)).length;
+    if(!analizInteger(t.stress??0)||Number(t.stress??0)>vowelCount)errors.push('Ударение: выберите номер гласной от 1 до '+vowelCount+' или 0, чтобы отключить.');
+    const rows=Array.isArray(t.rows)?t.rows:[];if(!rows.length)errors.push('Добавьте буквы и звуки.');
+    const spelled=[];let previousLetter=false,previousSound=false,continuation=false,soundCount=0;
+    rows.forEach((r,i)=>{
+      const l=analizTrim(r?.l),s=analizSound(r?.s),c=analizTrim(r?.c),n=i+1;
+      if(l){
+        if(!/^\p{L}$/u.test(l.normalize('NFC')))errors.push('Строка '+n+': укажите одну букву.');
+        spelled.push(analizPlainWord(l));previousLetter=true;previousSound=!!s;continuation=false;
+      }else{
+        if(!previousLetter||!previousSound||continuation||!s)errors.push('Строка '+n+': пустая буква допустима только для второго звука предыдущей буквы.');
+        continuation=true;
+      }
+      if(s){soundCount++;if(/\s|\|/u.test(s))errors.push('Строка '+n+': один звук без пробелов или альтернатив.');}
+      if(!c||analizAlternatives(c).some(a=>!a))errors.push('Строка '+n+': '+(s?'укажите характеристику звука.':'укажите, что буква звука не обозначает.'));
+    });
+    if(spelled.join('')!==letterList.map(analizPlainWord).join(''))errors.push('Буквы в таблице не совпадают со словом или расположены в другом порядке.');
+    if(!analizInteger(t.letters)||Number(t.letters)!==letterList.length)errors.push('Количество букв должно совпадать со словом: '+letterList.length+'.');
+    if(!analizInteger(t.sounds)||Number(t.sounds)!==soundCount)errors.push('Количество звуков должно совпадать с непустыми звуками в таблице: '+soundCount+'.');
+  }else if(t.type==='morphemic'){
+    const rows=Array.isArray(t.rows)?t.rows:[];
+    if(!rows.length)errors.push('Добавьте морфемы.');
+    rows.forEach((r,i)=>{
+      const n=i+1,p=analizTrim(r?.p),type=r?.t;
+      if(!ANALIZ_MORPHEMES.includes(type))errors.push('Морфема '+n+': укажите корректный тип.');
+      if(type==='zero'){
+        if(p)errors.push('Морфема '+n+': нулевое окончание не содержит букв (оставьте поле пустым).');
+        if(r.s)errors.push('Морфема '+n+': нулевое окончание не входит в основу.');
+      }else {
+        if(!p)errors.push('Морфема '+n+': укажите часть слова.');
+        else if(/\s/u.test(p))errors.push('Морфема '+n+': пробелы внутри части слова недопустимы.');
+        if(type==='ending'&&r.s)errors.push('Морфема '+n+': окончание не входит в основу.');
+      }
+    });
+    if(!rows.some(r=>r?.t==='root'&&analizTrim(r.p)))errors.push('Укажите хотя бы один корень.');
+    if(rows.map(r=>analizTrim(r?.p)).join('')&&analizPlainWord(rows.map(r=>analizTrim(r?.p)).join(''))!==word)errors.push('Морфемы должны составлять слово полностью и по порядку.');
+  }else{
+    if(!analizTrim(t.context))errors.push('Добавьте контекст: предложение, в котором употреблено слово.');
+    else if(word&&!analizWholeWord(t.context,t.word))errors.push('В контексте нет выбранного слова в указанной форме.');
+    if(!analizTrim(t.pos))errors.push('Укажите часть речи.');
+    if(!analizTrim(t.base))errors.push('Укажите начальную форму.');
+    // Пустые признаки/роль допустимы: у неизменяемых классов отсутствуют
+    // непостоянные признаки, а служебное слово может не быть членом предложения.
+    const labels={pos:'часть речи',base:'начальная форма',const:'постоянные признаки',nonconst:'непостоянные признаки',role:'синтаксическая роль',fake:'ложные варианты'};
+    const seen=new Map();
+    for(const field of Object.keys(labels)){
+      const raw=analizTrim(t[field]);if(!raw)continue;
+      const slots=raw.split(',');
+      if(slots.some(s=>!s.trim()||s.split('|').some(a=>!a.trim())))errors.push('Поле «'+labels[field]+'» содержит пустой вариант.');
+      for(let i=0;i<slots.length;i++){
+        const local=new Set();
+        for(const v of slots[i].split('|')){
+          const key=analizKey(v);if(!key||local.has(key))continue;local.add(key);
+          const place=labels[field]+' №'+(i+1),prev=seen.get(key);
+          if(prev)errors.push('Вариант «'+v.trim()+'» повторяется: '+prev+' и '+place+'.');
+          else seen.set(key,place);
         }
+      }
+    }
+  }
+  return [...new Set(errors)];
+}
+function validateProject(p){
+  if(!p||!Array.isArray(p.tasks))return ['Проект не содержит списка заданий.'];
+  const mode=analizOneOf(p.settings?.playMode,['all',...ANALIZ_TYPES],p.activeType||'phonetic');
+  const active=p.tasks.map((t,i)=>({t,i})).filter(({t})=>mode==='all'||t?.type===mode);
+  if(!active.length)return ['Добавьте хотя бы одно задание для выбранного режима: '+(ANALIZ_TYPE_LABEL[mode]||'Все задания')+'.'];
+  const errors=[];const ids=new Set();
+  for(const {t,i} of active){
+    const prefix='Задание '+(i+1)+' ('+(ANALIZ_TYPE_LABEL[t?.type]||'неизвестный тип')+'): ';
+    if(!t?.id||ids.has(t.id))errors.push(prefix+'Отсутствует уникальный идентификатор.');
+    if(t?.id)ids.add(t.id);
+    for(const err of validateTask(t))errors.push(prefix+err);
+  }
+  return errors;
+}
+function syncPhoneticWord(task,newWord){
+  if(!task||task.type!=='phonetic')return task;
+  const word=analizString(newWord),letters=analizLetters(word),oldLetters=analizLetters(task.word),canon=a=>analizPlainWord(a),groups=[];
+  for(const raw of Array.isArray(task.rows)?task.rows:[]){
+    const row={l:analizTrim(raw?.l),s:analizSound(raw?.s),c:analizTrim(raw?.c)};
+    if(row.l)groups.push([row]);else if(groups.length)groups[groups.length-1].push(row);
+  }
+  const old=groups.map(g=>canon(g[0].l)),next=letters.map(canon),sameWord=oldLetters.map(canon).join('')===next.join('');
+  const sameRows=old.length===next.length&&old.every((x,i)=>x===next[i]);
+  let rows=[];
+  if(sameRows){rows=groups.flatMap((g,i)=>[{...g[0],l:letters[i]},...g.slice(1).map(r=>({...r,l:''}))]);}
+  else{
+    // Найдём совпадающие участки. При изменении соседних букв фонетическое
+    // значение может измениться (ёлка -> ёлки); такие строки требуют настройки.
+    const n=old.length,m=next.length,match=new Array(m).fill(-1);
+    let pre=0;while(pre<n&&pre<m&&old[pre]===next[pre]){match[pre]=pre;pre++;}
+    let oi=n-1,nj=m-1;while(oi>=pre&&nj>=pre&&old[oi]===next[nj]){match[nj]=oi;oi--;nj--;}
+    const a=oi-pre+1,b=nj-pre+1;
+    if(a>0&&b>0&&(a+1)*(b+1)<=1e6){
+      const width=b+1,dp=new Uint32Array((a+1)*width);
+      for(let i=a-1;i>=0;i--)for(let j=b-1;j>=0;j--)dp[i*width+j]=old[pre+i]===next[pre+j]?1+dp[(i+1)*width+j+1]:Math.max(dp[(i+1)*width+j],dp[i*width+j+1]);
+      let i=0,j=0;while(i<a&&j<b){if(old[pre+i]===next[pre+j]){match[pre+j]=pre+i;i++;j++;}else if(dp[(i+1)*width+j]>=dp[i*width+j+1])i++;else j++;}
+    }
+    for(let i=0;i<m;i++){
+      const j=match[i],surrounding=j>=0&&(i===0?j===0:old[j-1]===next[i-1])&&(i===m-1?j===n-1:old[j+1]===next[i+1]);
+      if(surrounding)rows.push({...groups[j][0],l:letters[i]},...groups[j].slice(1).map(r=>({...r,l:''})));
+      else rows.push({l:letters[i],s:'',c:''});
+    }
+  }
+  Object.assign(task,{word,rows,letters:letters.length,sounds:rows.filter(r=>analizSound(r.s)).length});
+  if(!sameWord){task.syl='';task.stress=0;}
+  return task;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={ANALIZ_TYPES,ANALIZ_MORPHEMES,defaultProject,newTask,normalizeProject,validateProject,validateTask,uid,syncPhoneticWord,analizSound,analizGroups,analizKey};
 
-        function addPhRow(l='', s='', c='') {
-            const div = document.createElement('div');
-div.className = 'row-item';
-            div.innerHTML = `
-                <input type="text" placeholder="Буква" value="${l}" style="max-width: 60px;"
-oninput="updatePreview()">
-                <input type="text" placeholder="Звук" value="${s}" style="max-width: 60px;"
-oninput="updatePreview()">
-                <input type="text" placeholder="Характеристика звука" value="${c}" oninput="updatePreview()">
-                <button class="del-btn" onclick="this.parentElement.remove(); updatePreview();">✖</button>
-            `;
-document.getElementById('ph_container').appendChild(div);
-            updatePreview();
-        }
-
-        function addMoRow(p='', t='root', s=true) {
-            const div = document.createElement('div');
-div.className = 'row-item';
-            div.innerHTML = `
-                <input type="text" placeholder="Слог/Морфема" value="${p}" oninput="updatePreview()">
-                <select onchange="updatePreview()">
-                    <option value="prefix" ${t==='prefix'?'selected':''}>Приставка</option>
-                    <option value="root" ${t==='root'?'selected':''}>Корень</option>
-                    <option value="suffix" ${t==='suffix'?'selected':''}>Суффикс</option>
-                    <option value="ending" ${t==='ending'?'selected':''}>Окончание</option>
-                    <option value="postfix" ${t==='postfix'?'selected':''}>Постфикс</option>
-                </select>
-                <label style="margin:0; display:flex; align-items:center; gap:5px; color:var(--text-light); font-family:var(--font-text); font-size:14px; text-transform:none; letter-spacing:0;">
-                    <input type="checkbox" class="chk-stem" ${s?'checked':''} onchange="updatePreview()" style="width:auto;"> Основа
-                </label>
-                <button class="del-btn" onclick="this.parentElement.remove(); updatePreview();">✖</button>
-            `;
-document.getElementById('mo_container').appendChild(div);
-            updatePreview();
-        }
-
-        // Стартовые данные
-        addPhRow('ё', 'й\'', 'согласный, звонкий непарный, сонорный, мягкий непарный');
-addPhRow('', 'о', 'гласный, ударный');
-        addPhRow('л', 'л', 'согласный, звонкий непарный, сонорный, твердый парный');
-        addPhRow('к', 'к', 'согласный, глухой парный, твердый парный');
-addPhRow('а', 'а', 'гласный, безударный');
-
-        addMoRow('под', 'prefix', true); addMoRow('снеж', 'root', true); addMoRow('ник', 'suffix', true); addMoRow('и', 'ending', false);
-function updatePreview() {
-            let task = { type: currentTab };
-if(currentTab === 'phonetic') {
-                task.word = document.getElementById('ph_word').value;
-task.syl = document.getElementById('ph_syl').value;
-                task.rows = Array.from(document.getElementById('ph_container').children).map(row => ({
-                    l: row.children[0].value, s: row.children[1].value, c: row.children[2].value
-                }));
-                task.letters = document.getElementById('ph_letters').value;
-                task.sounds = document.getElementById('ph_sounds').value;
-} else if(currentTab === 'morphemic') {
-                task.rows = Array.from(document.getElementById('mo_container').children).map(row => ({
-                    p: row.children[0].value, t: row.children[1].value, s: row.querySelector('.chk-stem').checked
-                }));
-} else {
-                task.word = document.getElementById('ml_word').value;
-task.pos = document.getElementById('ml_pos').value;
-                task.base = document.getElementById('ml_base').value;
-                task.const = document.getElementById('ml_const').value;
-                task.nonconst = document.getElementById('ml_nonconst').value;
-                task.role = document.getElementById('ml_role').value;
-                task.fake = document.getElementById('ml_fake').value;
+</script>
+  <script>
+/* Автономный игровой модуль «Разбор слова». */
+function buildGame(project,compact=false,previewTaskId=null,previewScreen='task'){
+ const css=`
+ :root{--bg:#112119;--gold:#d4b572;--inner:#0c1a13;--dim:#a18d62;--text:#f2ecdc;--border:#375446;--hover:#f8deb0;--size:15px;--word:26px;--btn:14px;--ok:#8ee9a5;--bad:#ff9a9a;--pad:clamp(7px,1.3vw,16px);color-scheme:dark}
+ *,*::before,*::after{box-sizing:border-box}html{margin:0;min-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg) center/cover no-repeat fixed;color:var(--text);font:var(--size)/1.4 Georgia,serif}
+ [hidden]{display:none!important}button,input,select{font:inherit;color:inherit;max-width:100%}button{cursor:pointer;touch-action:manipulation}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+ #app{width:100%;min-height:100vh;min-height:100dvh;padding:var(--pad);display:flex;flex-direction:column;gap:10px}
+ .game{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+ .topbar,.footer,.task-card,.hero{background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--border);border-radius:13px;padding:10px;box-shadow:0 6px 16px #0002}
+ .topbar{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+ .nav,.status-strip,.controls,.mini-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+ .page-count{font-weight:750;color:var(--gold);white-space:nowrap}.chip{font-size:.77em;border:1px solid var(--border);background:var(--inner);padding:4px 8px;border-radius:20px;white-space:nowrap}
+ .track{display:inline-block;width:42px;height:7px;background:var(--border);border-radius:10px;overflow:hidden}.track span{display:block;width:0;height:100%;background:var(--gold)}
+ .hero{display:flex;align-items:center;justify-content:center;gap:12px;padding:7px}.hero img{max-width:100%;max-height:90px;object-fit:contain}
+ .task-card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:clamp(10px,1.5vw,19px)}
+ .task-body{width:100%;max-width:820px;margin:0 auto;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:9px}
+ .task-head{text-align:center}.task-head h2{color:var(--gold);font-size:clamp(16px,1.16em,26px);font-weight:750;text-transform:uppercase;letter-spacing:.045em;margin:0 0 4px;line-height:1.3}.word-title{font-size:var(--word);font-weight:800;text-align:center;color:var(--hover);margin:0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3}
+ .context{color:var(--text);border-left:3px solid var(--dim);padding:6px 10px;background:var(--inner);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+ .hint{font-size:.79em;line-height:1.4;color:var(--dim);text-align:center;overflow-wrap:anywhere}
+ input,select{border:1px solid var(--border);border-radius:7px;background:var(--inner);padding:7px 8px;min-width:0;color:var(--text);font-size:var(--size)}
+ input::placeholder{color:var(--dim);opacity:.85}select option{background:var(--inner);color:var(--text)}
+ .btn,.minor,.kb-btn,.stress-btn,.m-tool,.tag,.letter-btn,.boundary-btn{border:1px solid var(--gold);border-radius:8px;color:var(--gold);background:var(--inner);padding:7px 10px;line-height:1.3;font-size:var(--btn);font-weight:700;overflow-wrap:anywhere}
+ .btn{background:var(--gold);color:var(--inner);flex:1 1 125px;padding:10px 12px}.btn:hover:not(:disabled){background:var(--hover)}.minor:hover:not(:disabled),.m-tool:hover,.kb-btn:hover,.tag:hover,.stress-btn:hover{color:var(--hover);border-color:var(--hover)}
+ .footer{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}.controls{justify-content:center}.footer .controls{width:100%}.footer .minor{flex:0 1 auto}
+ .msg{font-weight:750;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}
+ .explanation{border-left:3px solid var(--gold);background:var(--inner);border-radius:4px;padding:7px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em}
+ .correct{border-color:#69d897!important;background:#124b38!important;color:#f2fff5!important}.wrong{border-color:#ee8390!important;background:#492630!important;color:#fff3f4!important}
+ .answer-note{font-size:.76em;white-space:pre-wrap;color:var(--ok);overflow-wrap:anywhere;text-align:left}
+ .ph-summary{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+ .ph-summary label{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-weight:650;font-size:.9em;color:var(--gold)}
+ .ph-summary #ph_syl{width:min(280px,100%)}.ph-summary input[type=number]{width:75px}
+ .stress-zone{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}.stress-btn{padding:3px 7px;font-size:calc(var(--word)*.72);min-width:30px}
+ .stress-btn.active,.m-tool.active,.tag.selected{background:var(--gold);color:var(--inner);box-shadow:0 0 0 2px var(--dim)}
+ .kb{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:var(--inner);border:1px solid var(--border);padding:7px;border-radius:9px}
+ .kb-btn{padding:4px 6px;min-width:28px;font-size:clamp(11px,var(--btn),17px);font-weight:750}
+ .ph-rows{display:flex;flex-direction:column;gap:7px}.ph-row{display:grid;grid-template-columns:30px minmax(72px,115px) minmax(0,1fr);align-items:start;gap:7px}
+ .ph-l{padding-top:7px;color:var(--gold);font-size:calc(var(--word)*.74);text-align:center;font-weight:800}.ph-s{width:100%;text-align:center}.ph-c{width:100%}
+ .ph-cell{min-width:0;display:flex;flex-direction:column;gap:4px}
+ .m-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
+ .m-tool{padding:6px 8px;font-size:clamp(11px,var(--btn),17px)}
+ .morph-zone{padding:32px 5px 20px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px 0;background:var(--inner);border:1px solid var(--border);border-radius:10px;min-height:98px}
+ .m-part{border:1px solid transparent;position:relative;background:transparent;color:var(--text);font-size:var(--word);font-weight:800;line-height:1.4;padding:0 2px 14px;min-width:18px;white-space:normal;overflow-wrap:anywhere}
+ .m-part:hover{background:#ffffff0b;border-color:var(--dim)}
+ .m-part.zero-part{color:var(--dim);padding-left:4px;padding-right:4px}
+ .m-svg-top{position:absolute;top:-25px;left:0;width:100%;height:25px;pointer-events:none;overflow:visible}
+ .m-svg-ending{position:absolute;top:0;left:0;width:100%;height:calc(100% - 13px);pointer-events:none;overflow:visible}
+ .m-svg-stem{position:absolute;bottom:0;left:0;width:100%;height:12px;pointer-events:none;overflow:visible}
+ .m-part svg path,.m-part svg rect,.m-part svg circle{stroke:var(--gold);stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+ .part-label{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;color:var(--dim);font-weight:650}
+ .letters-strip{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:3px;min-width:0}
+ .letter-btn{min-width:27px;font-size:calc(var(--word)*.8);padding:4px 6px}.letter-btn.range-active{background:var(--gold);color:var(--inner)}
+ .boundary-btn{font-size:13px;padding:2px 4px;border:1px dashed var(--dim);min-width:17px;color:var(--dim)}.boundary-btn.active{background:var(--gold);border-style:solid;color:var(--inner)}
+ .zero-select{font-size:12px;max-width:180px;padding:5px 7px}
+ .tag-bank,.drop-zone{border:1px dashed var(--dim);border-radius:9px;min-height:40px;padding:7px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;background:var(--inner)}
+ .tag-bank{justify-content:center}.tag{touch-action:none;font-size:clamp(11px,var(--btn),16px);border-radius:20px;padding:5px 9px;user-select:none;max-width:100%;white-space:normal}
+ .tag.correct,.tag.wrong{border-width:2px}
+ .drop-zone{cursor:pointer;align-content:center}.drop-zone.drag-over,.tag-bank.drag-over{outline:2px solid var(--gold);outline-offset:-1px}
+ .dz-title{font-size:.72em;letter-spacing:.045em;text-transform:uppercase;font-weight:800;color:var(--dim);flex:1 0 100%}
+ .drag-clone{position:fixed;z-index:10000;pointer-events:none;transform:translate(-50%,-50%);background:var(--gold);color:var(--inner);border-radius:20px;padding:5px 9px;font-weight:750;font-size:13px;box-shadow:0 6px 15px #0007;max-width:220px}
+ .result-screen{min-height:calc(100vh - 2*var(--pad));min-height:calc(100dvh - 2*var(--pad));border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--bg) 91%,transparent);padding:clamp(12px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(8px,2vh,18px)}
+ .result-screen h1{font-size:clamp(22px,6vw,48px);line-height:1.16;margin:0;color:var(--gold);overflow-wrap:anywhere}.result-image{max-height:45vh;max-width:100%;object-fit:contain}
+ .result-copy{max-width:800px;font-size:var(--size);white-space:pre-wrap;overflow-wrap:anywhere}.score{font-weight:850;font-size:clamp(22px,5vw,40px);color:var(--hover)}.result-screen .btn{flex:0 0 auto;width:min(100%,320px)}
+ @media(min-width:640px) and (min-height:380px){#gameScreen{height:calc(100vh - 2*var(--pad));height:calc(100dvh - 2*var(--pad));flex:0 0 auto;min-height:0}.topbar,.hero,.footer{flex-shrink:0}.task-card{min-height:0;flex:1 1 0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}.task-card .task-body{flex-shrink:0}.footer .explanation{max-height:72px;overflow:auto}}
+ @media(max-width:639px){#app,.game{gap:7px}.task-card{padding:9px}.topbar,.footer{padding:7px}.ph-row{grid-template-columns:25px minmax(57px,78px) minmax(0,1fr);gap:4px}.ph-c,.ph-s{padding:5px 4px;font-size:clamp(11px,var(--size),17px)}.kb-btn{min-width:25px;padding:4px}.status-strip{gap:4px}}
+ @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+ `;
+ const markup=`
+ <main id="app">
+ <section id="titleScreen" class="result-screen" hidden><img id="titleImage" class="result-image" alt="" hidden><h1 id="gameTitle"></h1><div id="gameDescription" class="result-copy"></div><button id="playBtn" type="button" class="btn">Играть</button></section>
+ <section id="gameScreen" class="game">
+  <header class="topbar"><nav class="nav" aria-label="Задания"><button id="prev" class="minor" type="button">← Назад</button><span id="pageCount" class="page-count"></span><button id="next" class="minor" type="button">Вперёд →</button></nav><div class="status-strip"><div id="progressWrap" class="chip"><span id="progressText"></span> <span class="track"><span id="progressFill"></span></span></div><div id="pointsWrap" class="chip">Баллы: <span id="pointsText">0</span></div><div id="livesWrap" class="chip" hidden>❤ <span id="livesText"></span></div><div id="timerWrap" class="chip" hidden>⏱ <span id="timerText"></span></div></div></header>
+  <div id="hero" class="hero" hidden><img id="heroImage" alt=""></div>
+  <section id="taskCard" class="task-card"><div class="task-body"><div class="task-head"><h2 id="taskType"></h2><p class="word-title" id="wordTitle"></p></div><div id="context" class="context" hidden></div><div id="taskBody"></div></div></section>
+  <section class="footer"><div id="msg" class="msg" role="status" aria-live="polite"></div><div id="explanation" class="explanation" hidden></div><div class="controls"><button id="resetBtn" class="minor" type="button">Сбросить</button><button id="checkBtn" class="btn" type="button">Проверить</button><button id="finishBtn" class="btn" type="button" hidden>Результаты</button><button id="restartInline" class="minor" type="button" hidden>Начать заново</button></div></section>
+ </section>
+ <section id="winScreen" class="result-screen" hidden><img id="winImage" class="result-image" alt="" hidden><h1 id="winTitle"></h1><div id="winText" class="result-copy"></div><div id="scoreWin" class="score"></div><button id="winReplay" type="button" class="btn">Играть снова</button></section>
+ <section id="loseScreen" class="result-screen" hidden><img id="loseImage" class="result-image" alt="" hidden><h1 id="loseTitle"></h1><div id="loseText" class="result-copy"></div><div id="scoreLose" class="score"></div><div id="loseReason" class="result-copy"></div><button id="loseReplay" type="button" class="btn">Попробовать ещё раз</button></section>
+ </main>`;
+ const mode=project.settings?.playMode||'all';
+ const wireProject=previewTaskId==null?{...project,tasks:(project.tasks||[]).filter(t=>mode==='all'||mode===t.type),settings:{...project.settings,...(!project.settings?.titleEnabled?{titleImage:''}:{}),...(project.settings?.finalEnabled===false?{winImage:'',loseImage:''}:{})}}:project;
+ const validation=typeof validateTask==='function'?Object.fromEntries((wireProject.tasks||[]).map(t=>[t.id,validateTask(t)])):null;
+ const wire=JSON.stringify({project:wireProject,previewTaskId,previewScreen,validation}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+ const code=analysisPlayerRuntime.toString();
+ const runtime=compact?code.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('//')).map(l=>l.trim()).join('\n'):code;
+ const style=compact?css.replace(/\s+/g,' ').replace(/\s*([{}:;,])\s*/g,'$1').trim():css;
+ const html=compact?markup.replace(/>\s+</g,'><').trim():markup;
+ const documentHtml='<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Разбор слова</title><style>'+style+'</style></head><body>'+html+'<scr'+'ipt>('+runtime+')('+wire+');</scr'+'ipt></body></html>';
+ return compact?compressAnalysisHtml(documentHtml):documentHtml;
 }
 
-            const dataStr = JSON.stringify(task);
+// Synchronous dependency-free LZSS with a bounded 64-KiB match table.
+function compressAnalysisHtml(html){
+ try{
+  const src=new TextEncoder().encode(html);
+  if(src.length>3000000)return html;
+  const last=new Int32Array(65536);last.fill(-1);const output=[];
+  const hash=i=>((src[i]*251+src[i+1])*251+src[i+2])&65535;
+  let i=0;
+  while(i<src.length){
+   const flagsAt=output.length;output.push(0);let flags=0;
+   for(let bit=0;bit<8&&i<src.length;bit++){
+    let match=0,dist=0;
+    if(i+3<src.length){const j=last[hash(i)];if(j>=0&&i-j<=65535){dist=i-j;const cap=Math.min(258,src.length-i);while(match<cap&&src[j+match]===src[i+match])match++}}
+    if(match>=4){
+     flags|=1<<bit;output.push(dist>>>8,dist&255,match-3);
+     const end=i+match;for(;i<end;i++)if(i+2<src.length)last[hash(i)]=i;
+    }else{
+     if(i+2<src.length)last[hash(i)]=i;output.push(src[i++]);
+    }
+   }output[flagsAt]=flags;
+  }
+  let binary='';for(let j=0;j<output.length;j+=8192)binary+=String.fromCharCode(...output.slice(j,j+8192));
+  const packed=btoa(binary);
+  const decoder='(()=>{const s=atob("'+packed+'"),o=new Uint8Array('+src.length+');let i=0,p=0;while(i<s.length&&p<o.length){const f=s.charCodeAt(i++);for(let b=0;b<8&&p<o.length;b++){if(f&(1<<b)){const d=s.charCodeAt(i++)*256+s.charCodeAt(i++),n=s.charCodeAt(i++)+3;for(let j=0;j<n;j++){o[p]=o[p-d];p++}}else{o[p++]=s.charCodeAt(i++)}}}document.open();document.write(new TextDecoder().decode(o));document.close()})();';
+  const wrapper='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Разбор слова</title></head><body><scr'+'ipt>'+decoder+'</scr'+'ipt></body></html>';
+  return new TextEncoder().encode(wrapper).length<src.length?wrapper:html;
+ }catch{return html}
+}
 
-            const colBg = document.getElementById('clr_bg').value;
-const colGold = document.getElementById('clr_gold').value;
-            const colInner = document.getElementById('clr_inner').value;
-            const colDim = document.getElementById('clr_dim').value;
-            const colText = document.getElementById('clr_text').value;
-            const colBorder = document.getElementById('clr_border').value;
-const colHover = document.getElementById('clr_hover').value;
+function analysisPlayerRuntime(payload){
+ 'use strict';
+ const root=document.getElementById('app');if(!root||root.dataset.initialized)return;root.dataset.initialized='true';
+ const $=id=>root.querySelector('#'+id);const make=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a};
+ const text=v=>typeof v==='string'?v:String(v??''),clamp=(v,a,b,d)=>Number.isFinite(Number(v))?Math.max(a,Math.min(b,Number(v))):d;
+ const color=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
+ const img=v=>typeof v==='string'&&/^data:image\/(?:png|jpeg|jpg|webp|gif|avif);base64,[A-Za-z0-9+/=\s]+$/i.test(v)?v:'';
+ const plain=v=>text(v).normalize('NFC').trim().toLowerCase().replace(/\u0301/g,'').replace(/[‐‑]/g,'-').replace(/[’‘ʼ′]/g,"'");
+ const clean=v=>plain(v).replace(/ё/g,'е').replace(/\s+/g,' ');
+ const wordChars=v=>Array.from(text(v).normalize('NFC').replace(/\u0301/g,''));
+ const normalizedSound=v=>text(v).normalize('NFC').trim().toLowerCase().replace(/[’‘ʼʹ′`´]/g,"'").replace(/[\[\]\s]/g,'').replace(/^(?:[—–-]|нет|нетзвука|∅)$/u,'—');
+ const normalizedSyl=v=>clean(v).replace(/[–—‐‑]/g,'-').replace(/\s*[-,]\s*/g,m=>m.includes('-')?'-':',').replace(/[.]+$/,'');
+ const normalizedChar=v=>clean(v).split(/[,;]+/).map(x=>x.replace(/[.()\[\]]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean).sort().join('|');
+ const alts=v=>text(v).split('|').map(x=>x.trim()).filter(Boolean);
+ const items=v=>text(v).split(',').map(x=>alts(x)).filter(x=>x.length);
+ const soundOptions=["а","о","у","э","и","ы","б","б'","п","п'","в","в'","ф","ф'","г","г'","к","к'","д","д'","т","т'","ж","ш","з","з'","с","с'","х","х'","ц","ч'","щ'","й'","л","л'","м","м'","н","н'","р","р'","—"];
+ const typeNames={phonetic:'Фонетический разбор',morphemic:'Морфемный разбор',morphology:'Морфологический разбор'};
+ const morphTypes={prefix:'Приставка',root:'Корень',suffix:'Суффикс',ending:'Окончание',postfix:'Постфикс',link:'Соединительная',zero:'Нулевое окончание',stem:'Основа',clear:'Снять отметки'};
+ const zones={z_pos:'Часть речи',z_base:'Начальная форма',z_const:'Постоянные признаки',z_nonconst:'Непостоянные признаки',z_role:'Синтаксическая роль'};
+ const preview=payload.previewTaskId!==null&&payload.previewTaskId!==undefined;
+ let validation=payload.validation;
+ let P,queue=[],page=0,screen='task',states=new Map(),testPlay=false,ended='',lives=0,time=0,lastTick=Date.now();
+ let activeInput=null,selectedTool='',firstLetter=null,selectedTag='',dragTag=null,dragClone=null,hoverPart=null,hoverTag=null;
+ const current=()=>queue[page];
+ function blank(t){return {answer:Object.create(null),stress:0,parts:(t.rows||[]).map(()=>({t:'',s:false})),bounds:[0,wordChars(t.word).length],freeMarks:Object.create(null),zeros:[],tags:null,placed:Object.create(null),options:null,result:null,message:'',tone:'',solved:false,lastCharge:''}}
+ function state(){const t=current();if(!t)return blank({});if(!states.has(t.id))states.set(t.id,blank(t));return states.get(t.id)}
+ function shuffle(list){for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}return list}
+ function normalize(p){return {...p,settings:{...(p.settings||{})},tasks:(p.tasks||[]).filter(t=>t&&typeNames[t.type]).map((t,i)=>({...t,id:text(t.id)||'task-'+i,word:text(t.word)||(t.type==='morphemic'?(t.rows||[]).map(r=>text(r.p)).join(''):''),context:text(t.context),rows:Array.isArray(t.rows)?t.rows:[]}))}}
+ function taskSig(t){return JSON.stringify(t)}
+ function clearActive(){activeInput=null;selectedTool='';firstLetter=null;selectedTag='';hoverPart=null;hoverTag=null;stopDrag()}
+ function loadProject(data,id,newScreen,restart=false){
+  if(!data||!Array.isArray(data.tasks))return;
+  clearActive();const old=P,oldId=current()?.id,oldOrder=queue.map(t=>t.id);P=normalize(data);
+  if(restart){states.clear();ended='';lives=clamp(P.settings.lives,0,999,0);time=clamp(P.settings.timer,0,86400,0)}
+  else if(old){if(Number(old.settings.lives)!==Number(P.settings.lives)){lives=clamp(P.settings.lives,0,999,0);ended=''}if(Number(old.settings.timer)!==Number(P.settings.timer)){time=clamp(P.settings.timer,0,86400,0);ended=''}}
+  const nextStates=new Map();for(const t of P.tasks){const prev=old?.tasks.find(x=>x.id===t.id);let st=states.get(t.id)||blank(t);if(prev&&taskSig(prev)!==taskSig(t))st=blank(t);else if(old?.settings.feedback!==P.settings.feedback){st.result=null;st.message='';st.tone='';st.lastCharge=''}nextStates.set(t.id,st)}states=nextStates;
+  let mode=P.settings.playMode||'all';
+  const active=P.tasks.find(t=>t.id===(id||oldId));if(preview&&!testPlay&&active&&mode!=='all'&&mode!==active.type)mode=active.type;
+  queue=P.tasks.filter(t=>mode==='all'||mode===t.type);
+  if((!preview||testPlay)&&P.settings.shuffle){if(restart||!old)shuffle(queue);else{const r=new Map(oldOrder.map((id,i)=>[id,i]));queue.sort((a,b)=>(r.get(a.id)??Infinity)-(r.get(b.id)??Infinity))}}
+  const want=id||(!restart&&oldId);page=Math.max(0,queue.findIndex(t=>t.id===want));
+  if(['task','title','win','lose'].includes(newScreen))screen=newScreen;else if(restart||!old)screen=!preview&&P.settings.titleEnabled?'title':'task';
+  lastTick=Date.now();applyStyles();render();
+ }
+ const finalEnabled=()=>P.settings.finalEnabled!==false;
+ function setImage(id,v){const el=$(id),src=img(v);if(src)el.src=src;else el.removeAttribute('src');el.hidden=!src}
+ function applyStyles(){
+  const s=P.settings, style=document.documentElement.style,values={'--bg':color(s.bg,'#112119'),'--gold':color(s.gold,'#d4b572'),'--inner':color(s.inner,'#0c1a13'),'--dim':color(s.dim,'#a18d62'),'--text':color(s.text,'#f2ecdc'),'--border':color(s.border,'#375446'),'--hover':color(s.hover,'#f8deb0'),'--size':clamp(parseFloat(s.size),10,36,15)+'px','--word':clamp(s.wordSize,16,56,26)+'px','--btn':clamp(s.buttonSize,10,28,14)+'px'};
+  for(const [k,v]of Object.entries(values))style.setProperty(k,v);
+  const rgb=color(s.bg,'#112119').slice(1).match(/../g).map(x=>parseInt(x,16));const light=(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000>150;style.setProperty('--ok',light?'#145e37':'#8ee9a5');style.setProperty('--bad',light?'#a22236':'#ff9a9a');
+  document.body.style.fontFamily=text(s.font||'Georgia,serif');
+  const bg=img(s.bgImage);document.body.style.backgroundImage=bg?'url("'+bg.replace(/\s/g,'')+'")':'none';setImage('heroImage',s.heroImage);$('hero').hidden=!img(s.heroImage);
+  setImage('titleImage',s.titleImage);$('gameTitle').textContent=text(s.title)||'Разбор слова';$('gameDescription').textContent=text(s.description);
+  for(const k of ['win','lose']){setImage(k+'Image',s[k+'Image']);$(k+'Title').textContent=text(s[k+'Title'])||(k==='win'?'Великолепно!':'Попробуйте ещё раз');$(k+'Text').textContent=text(s[k+'Text'])}
+ }
+ function solvedCount(){return queue.filter(t=>states.get(t.id)?.solved).length}
+ function renderProgress(){
+  const n=solvedCount(),total=queue.length,pct=total?Math.round(n/total*100):0,points=n*clamp(P.settings.points,0,999999,10);
+  $('pageCount').textContent=(total?page+1:0)+' / '+total+(current()&&state().solved?' ✓':'');$('prev').disabled=page===0||!!ended;$('next').disabled=page>=total-1||!!ended;
+  $('progressWrap').hidden=P.settings.showProgress===false;$('progressText').textContent='Выполнено: '+n+'/'+total;$('progressFill').style.width=pct+'%';
+  $('pointsWrap').hidden=Number(P.settings.points)===0;$('pointsText').textContent=String(points);
+  $('livesWrap').hidden=!(Number(P.settings.lives)>0);$('livesText').textContent=String(Math.max(0,lives));$('timerWrap').hidden=!(Number(P.settings.timer)>0);$('timerText').textContent=Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');
+  $('scoreWin').textContent=$('scoreLose').textContent=n+' / '+total+' · '+points+' баллов';$('loseReason').textContent=ended==='time'?'Время истекло.':ended==='lives'?'Жизни закончились.':'';
+  $('finishBtn').hidden=!(finalEnabled()&&total&&n===total&&!ended);$('restartInline').hidden=!ended&&(finalEnabled()||!total||n!==total);
+ }
+ function invalidate(){
+  const st=state();st.result=null;st.message='';st.tone='';st.solved=false;st.lastCharge='';renderFeedback();renderProgress();
+  root.querySelectorAll('.correct,.wrong').forEach(e=>e.classList.remove('correct','wrong'));root.querySelectorAll('.answer-note').forEach(e=>e.remove());
+ }
+ function showMark(key){return state().result&& (state().result.ok||['highlight','reveal'].includes(P.settings.feedback))?state().result.marks[key]:undefined}
+ function markEl(el,key){const v=showMark(key);if(v!==undefined)el.classList.add(v?'correct':'wrong')}
+ function revealNote(parent,key,value){if(state().result&&!state().result.ok&&P.settings.feedback==='reveal'&&state().result.marks[key]===false){const el=make('div','answer-note','Ответ: '+text(value));parent.append(el)}}
+ function field(id,cls,value,choices=null){
+  const el=make(choices?'select':'input',cls);el.id=id;if(choices){el.add(new Option('Выберите…',''));for(const option of choices)el.add(new Option(option,option))}else{el.type=['ans_letters','ans_sounds'].includes(id)?'number':'text';if(el.type==='number'){el.min='0';el.step='1'}}
+  el.value=value??'';el.disabled=!!ended;
+  el.addEventListener('input',()=>{state().answer[id]=el.value;invalidate()});markEl(el,id);return el
+ }
+ function alternativeMatch(answer,key,normal){const list=alts(key);return list.some(x=>normal(answer)===normal(x))}
+ function choiceList(t,kind){
+  const st=state();if(!st.options)st.options={};
+  if(st.options[kind])return st.options[kind];
+  const options=kind==='sound'?soundOptions.map(s=>s==='—'?'—':'['+s+']'):['гласный, ударный','гласный, безударный','согласный, звонкий парный, твёрдый парный','согласный, глухой парный, мягкий парный','согласный, глухой непарный, твёрдый непарный','не обозначает звука'];
+  for(const row of t.rows){for(const a of alts(kind==='sound'?row.s:row.c)){const v=kind==='sound'?'['+normalizedSound(a)+']':a;options.push(v)}}
+  const out=[],seen=new Set();for(const v of options){const k=kind==='sound'?normalizedSound(v):normalizedChar(v);if(!seen.has(k)){seen.add(k);out.push(v)}}
+  return st.options[kind]=shuffle(out);
+ }
+ function renderPhonetic(t,body){
+  const st=state(),summary=make('div','ph-summary'),sylCell=make('div','ph-cell'),sylLabel=make('label','','Слоги: '),syl=field('ph_syl','ph-syl',st.answer.ph_syl);syl.placeholder='Разделите на слоги';sylLabel.append(syl);sylCell.append(sylLabel);revealNote(sylCell,'ph_syl',t.syl);summary.append(sylCell);body.append(summary);
+  if(Number(t.stress)>0){
+   const stress=make('div','stress-zone');stress.append(make('span','hint','Ударение: выберите гласную'));
+   let vowel=0;for(const letter of Array.from(t.word)){if(/[аеёиоуыэюя]/i.test(letter)){vowel++;const idx=vowel,b=make('button','stress-btn'+(st.stress===idx?' active':''),letter);b.type='button';b.dataset.vowel=idx;b.setAttribute('aria-label','Ударение на гласной '+idx+' ('+letter+')');b.setAttribute('aria-pressed',String(st.stress===idx));b.disabled=!!ended;if(st.stress===idx)markEl(b,'stress');b.addEventListener('click',()=>{st.stress=idx;invalidate();for(const x of stress.querySelectorAll('button')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}});stress.append(b)}else stress.append(make('span','',letter))}
+   body.append(stress);revealNote(body,'stress','гласная № '+t.stress);
+  }
+  let keyboard=null,toggleKeyboard=null;
+  function showKeyboard(open){if(!keyboard)return;keyboard.hidden=!open;toggleKeyboard.setAttribute('aria-expanded',String(open));toggleKeyboard.textContent=open?'Скрыть клавиатуру звуков':'⌨ Клавиатура звуков (открыть)'}
+  if(t.phMode!=='choice'){
+   toggleKeyboard=make('button','minor','⌨ Клавиатура звуков (открыть)');toggleKeyboard.id='keyboardToggle';toggleKeyboard.type='button';toggleKeyboard.setAttribute('aria-controls','soundKeyboard');toggleKeyboard.setAttribute('aria-expanded','false');
+   keyboard=make('div','kb');keyboard.id='soundKeyboard';keyboard.hidden=true;
+   toggleKeyboard.addEventListener('click',()=>showKeyboard(keyboard.hidden));
+   for(const s of soundOptions){const v=s==='—'?'—':'['+s+']',b=make('button','kb-btn',s);b.type='button';b.dataset.sound=v;b.disabled=!!ended;b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{if(!activeInput||!activeInput.isConnected)return;activeInput.value=v;st.answer[activeInput.id]=v;invalidate();activeInput.focus()});keyboard.append(b)}
+   body.append(toggleKeyboard,keyboard);
+  }
+  const rows=make('div','ph-rows');t.rows.forEach((r,i)=>{
+   const row=make('div','ph-row'),l=make('span','ph-l',text(r.l)||'↳');l.title=r.l?'Буква '+r.l:'Второй звук предыдущей буквы';row.append(l);
+   const soundCell=make('div','ph-cell'),sc=field('s_'+i,'ph-s',st.answer['s_'+i],t.phMode==='choice'?choiceList(t,'sound'):null);sc.setAttribute('aria-label','Звук, строка '+(i+1));if(sc.tagName==='INPUT'){sc.placeholder='[ ]';sc.addEventListener('focus',()=>{activeInput=sc;showKeyboard(true)});sc.addEventListener('click',()=>{activeInput=sc;showKeyboard(true)})}soundCell.append(sc);revealNote(soundCell,'s_'+i,r.s||'—');row.append(soundCell);
+   const charCell=make('div','ph-cell'),cc=field('c_'+i,'ph-c',st.answer['c_'+i],t.phMode==='choice'?choiceList(t,'char'):null);cc.setAttribute('aria-label','Характеристика звука '+(i+1));if(cc.tagName==='INPUT')cc.placeholder='Опишите звук…';charCell.append(cc);revealNote(charCell,'c_'+i,r.c||'нет характеристики');row.append(charCell);rows.append(row);
+  });body.append(rows);body.append(make('div','hint','Характеристики через запятую; их порядок не важен. — означает отсутствие звука.'));
+  const counts=make('div','ph-summary');for(const [id,label,key]of [['ans_letters','Букв:','letters'],['ans_sounds','Звуков:','sounds']]){const cell=make('div','ph-cell'),lab=make('label','',label),f=field(id,'',st.answer[id]);lab.append(f);cell.append(lab);revealNote(cell,id,t[key]);counts.append(cell)}body.append(counts);
+ }
+ const topPaths={prefix:'<path d="M4 20 V5 H96 V15"/>',root:'<path d="M0 20 Q50 0 100 20"/>',suffix:'<path d="M0 20 L50 4 L100 20"/>',postfix:'<path d="M0 20 L25 4 L50 20 M50 20 L75 4 L100 20"/>',link:'<path d="M8 12 Q50 2 92 12 M8 17 Q50 7 92 17"/>'};
+ function morphGlyph(type){const el=make('span');if(['ending','zero'].includes(type))el.innerHTML='<svg class="m-svg-ending" preserveAspectRatio="none" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96"/></svg>';else if(topPaths[type])el.innerHTML='<svg class="m-svg-top" preserveAspectRatio="none" viewBox="0 0 100 20">'+topPaths[type]+'</svg>';return el}
+ function stemGlyph(start,end){const d=(start?'M2 0 V10 H':'M0 10 H')+(end?'98 V0':'100');const el=make('span');el.innerHTML='<svg class="m-svg-stem" preserveAspectRatio="none" viewBox="0 0 100 12"><path d="'+d+'"/></svg>';return el}
+ function freeSegments(t,st){
+  const chars=wordChars(t.word),sorted=Array.from(new Set([0,...st.bounds,chars.length])).filter(i=>i>=0&&i<=chars.length).sort((a,b)=>a-b),parts=[];
+  const zeros=new Set(st.zeros);if(zeros.has(0))parts.push({p:'',t:'zero',s:!!st.freeMarks['z0']?.s,k:'z0',zero:true,a:0,b:0});
+  for(let i=1;i<sorted.length;i++){const a=sorted[i-1],b=sorted[i],k=a+':'+b,m=st.freeMarks[k]||{};if(b>a)parts.push({p:chars.slice(a,b).join(''),t:m.t||'',s:!!m.s,k,a,b});if(zeros.has(b))parts.push({p:'',t:'zero',s:!!st.freeMarks['z'+b]?.s,k:'z'+b,zero:true,a:b,b})}
+  return parts;
+ }
+ function currentParts(t,st){return t.moMode==='free'?freeSegments(t,st):t.rows.map((r,i)=>({p:text(r.p),t:st.parts[i]?.t||'',s:!!st.parts[i]?.s,k:String(i),zero:!r.p}))}
+ function setBounds(st,newBounds){
+  const old=st.freeMarks,sorted=Array.from(new Set(newBounds)).sort((a,b)=>a-b);st.bounds=sorted;const mark=Object.create(null);for(let i=1;i<sorted.length;i++){const k=sorted[i-1]+':'+sorted[i];if(old[k])mark[k]=old[k]}for(const z of st.zeros){if(old['z'+z])mark['z'+z]=old['z'+z]}st.freeMarks=mark;
+ }
+ function selectTool(tool){selectedTool=tool===selectedTool?'':tool;for(const b of root.querySelectorAll('.m-tool')){b.classList.toggle('active',b.dataset.t===selectedTool);b.setAttribute('aria-pressed',String(b.dataset.t===selectedTool))}}
+ function markPart(t,k,tool){
+  if(!tool||ended)return;const st=state();if(t.moMode==='free'){
+   if(k.startsWith('z')){if(tool==='clear'||tool==='zero'){st.zeros=st.zeros.filter(x=>'z'+x!==k);delete st.freeMarks[k]}else if(tool==='stem'){const m=st.freeMarks[k]||(st.freeMarks[k]={});m.s=!m.s}else return}
+   else{const m=st.freeMarks[k]||(st.freeMarks[k]={t:'',s:false});if(tool==='stem')m.s=!m.s;else if(tool==='clear'){m.t='';m.s=false}else if(tool!=='zero')m.t=m.t===tool?'':tool;else return}
+  }else{const m=st.parts[Number(k)];if(!m)return;if(tool==='stem')m.s=!m.s;else if(tool==='clear'){m.t='';m.s=false}else m.t=m.t===tool?'':tool}
+  invalidate();renderTask();
+ }
+ function renderMorphemic(t,body){
+  const st=state(),tools=make('div','m-tools');body.append(make('div','hint',t.moMode==='free'?'Выделите границы морфем: нажмите между буквами или выберите первую и последнюю буквы части. Затем обозначьте её тип и основу.':'Выберите инструмент и нажмите на часть слова. Повторное нажатие снимает знак; основа отмечается отдельно.'));
+  for(const [id,label]of Object.entries(morphTypes)){const b=make('button','m-tool'+(selectedTool===id?' active':''),label);b.type='button';b.dataset.t=id;b.disabled=!!ended;b.setAttribute('aria-pressed',String(selectedTool===id));b.addEventListener('click',()=>selectTool(id));tools.append(b)}body.append(tools);
+  if(t.moMode==='free'){
+   const chars=wordChars(t.word),letters=make('div','letters-strip');
+   chars.forEach((ch,i)=>{
+    const b=make('button','letter-btn'+(firstLetter===i?' range-active':''),ch);b.type='button';b.dataset.letterIndex=i;b.disabled=!!ended;b.title='Буква '+(i+1)+': начало или конец морфемы';
+    b.addEventListener('click',()=>{if(firstLetter===null){firstLetter=i;renderTask();return}const a=Math.min(firstLetter,i),z=Math.max(firstLetter,i)+1;firstLetter=null;st.zeros=st.zeros.filter(x=>x<=a||x>=z);setBounds(st,[...st.bounds.filter(x=>x<=a||x>=z),a,z]);if(selectedTool&&selectedTool!=='zero'&&selectedTool!=='clear'){const k=a+':'+z,m=st.freeMarks[k]||(st.freeMarks[k]={t:'',s:false});if(selectedTool==='stem')m.s=true;else m.t=selectedTool}invalidate();renderTask()});
+    letters.append(b);
+    if(i<chars.length-1){const next=i+1,c=make('button','boundary-btn'+(st.bounds.includes(next)?' active':''),st.bounds.includes(next)?'│':'+');c.type='button';c.dataset.boundary=next;c.disabled=!!ended;c.setAttribute('aria-label','Граница после буквы '+next);c.setAttribute('aria-pressed',String(st.bounds.includes(next)));c.addEventListener('click',()=>{if(st.bounds.includes(next)){st.zeros=st.zeros.filter(z=>z!==next);setBounds(st,st.bounds.filter(x=>x!==next))}else setBounds(st,[...st.bounds,next]);firstLetter=null;invalidate();renderTask()});letters.append(c)}
+   });body.append(letters);
+   const controls=make('div','mini-controls'),label=make('label','hint','Нулевое окончание: '),sel=make('select','zero-select');sel.id='zeroPosition';for(let i=0;i<=chars.length;i++)sel.add(new Option(i===0?'Перед словом':i===chars.length?'После слова':'После '+i+'-й буквы',i));sel.value=String(chars.length);label.append(sel);controls.append(label);const add=make('button','minor','Добавить ∅');add.id='addZeroBtn';add.type='button';add.disabled=!!ended;add.addEventListener('click',()=>{const p=Number(sel.value);if(!st.zeros.includes(p)){st.zeros.push(p);setBounds(st,[...st.bounds,p]);invalidate();renderTask()}});controls.append(add);body.append(controls);
+  }
+  const parts=currentParts(t,st),zone=make('div','morph-zone');
+  parts.forEach((p,i)=>{
+   const b=make('button','m-part'+(p.zero?' zero-part':''),p.p||'∅');b.type='button';b.dataset.i=i;b.dataset.partKey=p.k;b.disabled=!!ended;
+   if(p.t){b.dataset.userType=p.t;b.append(morphGlyph(p.t));b.setAttribute('aria-label',(p.p||'∅')+' — '+morphTypes[p.t])}
+   b.dataset.stem=String(p.s);if(p.s)b.append(stemGlyph(!parts[i-1]?.s,!parts[i+1]?.s));
+   b.addEventListener('click',()=>markPart(t,p.k,selectedTool));b.addEventListener('mouseenter',()=>hoverPart=p.k);b.addEventListener('mouseleave',()=>hoverPart=null);b.addEventListener('keydown',ev=>{if(['Backspace','Delete'].includes(ev.key)){ev.preventDefault();markPart(t,p.k,'clear')}});
+   markEl(b,'part'+i);zone.append(b);
+  });body.append(zone);
+  if(state().result&&!state().result.ok&&P.settings.feedback==='reveal'){
+   const reveal=make('div','answer-note','Правильный разбор: '+t.rows.map(r=>(r.p||'∅')+' — '+(morphTypes[r.t]||r.t)+(r.s?', основа':'')).join('; '));body.append(reveal)
+  }
+ }
+ function tagList(t,st){
+  if(st.tags)return st.tags;
+  const values=[];for(const id of Object.keys(zones))for(const item of items(t[id.slice(2)]))for(const value of item)values.push(value);
+  for(const item of items(t.fake))for(const value of item)values.push(value);
+  st.tags=shuffle(values).map((value,i)=>({id:'tag_'+i,value}));return st.tags;
+ }
+ function assignTag(id,zone){if(ended||!tagList(current(),state()).some(t=>t.id===id))return;const st=state();if(zone==='bank')delete st.placed[id];else if(zones[zone])st.placed[id]=zone;selectedTag='';invalidate();renderTask()}
+ function stopDrag(){dragTag=null;if(dragClone)dragClone.remove();dragClone=null;root?.querySelectorAll('.drag-over').forEach(e=>e.classList.remove('drag-over'))}
+ function renderMorphology(t,body){
+  const st=state(),list=tagList(t,st);body.append(make('div','hint','Выберите плашку и нужное поле или перетащите её. Для возврата выберите плашку и нажмите на банк.'));
+  const bank=make('div','tag-bank');bank.id='bank';bank.dataset.zone='bank';bank.setAttribute('aria-label','Банк плашек');
+  const layouts={bank};for(const [id,label]of Object.entries(zones)){const zone=make('div','drop-zone');zone.id=id;zone.dataset.zone=id;zone.setAttribute('aria-label',label);zone.append(make('span','dz-title',label));markEl(zone,id);layouts[id]=zone}
+  for(const tag of list){
+   const b=make('button','tag'+(selectedTag===tag.id?' selected':''),tag.value);b.id=tag.id;b.type='button';b.dataset.tagId=tag.id;b.disabled=!!ended;b.setAttribute('aria-pressed',String(selectedTag===tag.id));
+   b.addEventListener('click',ev=>{ev.stopPropagation();if(b.dataset.suppress==='1'){b.dataset.suppress='0';return}selectedTag=selectedTag===tag.id?'':tag.id;for(const x of root.querySelectorAll('.tag')){x.classList.toggle('selected',x.id===selectedTag);x.setAttribute('aria-pressed',String(x.id===selectedTag))}});
+   b.addEventListener('pointerdown',ev=>{if(ended||ev.button!==0)return;dragTag={id:tag.id,value:tag.value,x:ev.clientX,y:ev.clientY,pointer:ev.pointerId,moved:false,button:b};try{b.setPointerCapture(ev.pointerId)}catch{}});
+   b.addEventListener('mouseenter',()=>hoverTag=tag.id);b.addEventListener('mouseleave',()=>hoverTag=null);b.addEventListener('keydown',ev=>{if(['Backspace','Delete'].includes(ev.key)){ev.preventDefault();assignTag(tag.id,'bank')}});
+   layouts[st.placed[tag.id]||'bank'].append(b);
+  }
+  for(const [id,zone]of Object.entries(layouts)){zone.tabIndex=0;zone.addEventListener('click',()=>{if(selectedTag)assignTag(selectedTag,id)});zone.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target===zone&&selectedTag){ev.preventDefault();assignTag(selectedTag,id)}});body.append(zone);if(id!=='bank')revealNote(body,id,t[id.slice(2)]||'не требуется')}
+  const ret=make('button','minor','Вернуть выбранную плашку в банк');ret.type='button';ret.id='returnTag';ret.addEventListener('click',()=>{if(selectedTag)assignTag(selectedTag,'bank')});body.append(ret);
+ }
+ document.addEventListener('pointermove',ev=>{
+  if(!dragTag||dragTag.pointer!==ev.pointerId)return;if(!dragTag.moved&&Math.hypot(ev.clientX-dragTag.x,ev.clientY-dragTag.y)>6){dragTag.moved=true;dragClone=make('div','drag-clone',dragTag.value);root.append(dragClone)}
+  if(dragClone){dragClone.style.left=ev.clientX+'px';dragClone.style.top=ev.clientY+'px';const dest=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-zone]');for(const z of root.querySelectorAll('[data-zone]'))z.classList.toggle('drag-over',dest===z)}
+ });
+ document.addEventListener('pointerup',ev=>{
+  if(!dragTag||dragTag.pointer!==ev.pointerId)return;const d=dragTag;if(d.moved){const dest=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-zone]');d.button.dataset.suppress='1';setTimeout(()=>d.button.dataset.suppress='0',500);if(dest)assignTag(d.id,dest.dataset.zone)}stopDrag();
+ });
+ document.addEventListener('pointercancel',stopDrag);
+ root.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'){selectedTag='';firstLetter=null;selectedTool='';if(current())renderTask();return}
+  if(!['Delete','Backspace'].includes(ev.key)||['INPUT','SELECT','TEXTAREA'].includes(ev.target.tagName)||ev.target.classList.contains('m-part')||ev.target.classList.contains('tag'))return;
+  if(current()?.type==='morphemic'&&hoverPart!==null){ev.preventDefault();markPart(current(),hoverPart,'clear')}
+  if(current()?.type==='morphology'&&hoverTag){ev.preventDefault();assignTag(hoverTag,'bank')}
+ });
+ function matchTags(selected,target){
+  const defs=items(target);if(selected.length!==defs.length)return false;
+  const matched=new Array(defs.length).fill(-1),norm=selected.map(clean),choices=defs.map(d=>d.map(clean));
+  function place(i,visited){for(let j=0;j<choices.length;j++)if(!visited[j]&&choices[j].includes(norm[i])){visited[j]=true;if(matched[j]<0||place(matched[j],visited)){matched[j]=i;return true}}return false}
+  return norm.every((_,i)=>place(i,new Array(choices.length).fill(false)));
+ }
+ function valid(t){
+  if(validation&&Array.isArray(validation[t?.id]))return validation[t.id].length===0;
+  if(!t||!text(t.word).trim())return false;
+  if(t.type==='phonetic')return !!text(t.syl).trim()&&t.rows.length>0&&t.rows.every(r=>text(r.l).trim()||text(r.s).trim())&&t.rows.every(r=>text(r.c).trim()||text(r.s).trim())&&text(t.letters).trim()!==''&&text(t.sounds).trim()!==''&&Number(t.letters)>0&&Number(t.sounds)>=0;
+  if(t.type==='morphemic')return t.rows.length>0&&t.rows.every(r=>r.t&&((r.t==='zero'&&!text(r.p))||(r.t!=='zero'&&!!text(r.p))))&&clean(t.rows.map(r=>r.p).join(''))===clean(t.word);
+  return !!text(t.pos).trim()&&!!text(t.base).trim();
+ }
+ function evaluate(t,st){
+  const marks=Object.create(null);
+  if(t.type==='phonetic'){
+   const a=st.answer;marks.ph_syl=!!text(a.ph_syl).trim()&&alternativeMatch(a.ph_syl,t.syl,normalizedSyl);
+   if(Number(t.stress)>0)marks.stress=st.stress===Number(t.stress);
+   for(const [id,key]of [['ans_letters','letters'],['ans_sounds','sounds']])marks[id]=text(a[id]).trim()!==''&&Number(a[id])===Number(t[key]);
+   t.rows.forEach((r,i)=>{
+    const u=normalizedSound(a['s_'+i]);marks['s_'+i]=u!==''&&(text(r.s).trim()?alternativeMatch(u,r.s,normalizedSound):u==='—');
+    marks['c_'+i]=text(r.c).trim()?alternativeMatch(a['c_'+i],r.c,normalizedChar):!text(a['c_'+i]).trim();
+   });
+  }else if(t.type==='morphemic'){
+   const parts=currentParts(t,st);parts.forEach((p,i)=>{const r=t.rows[i];marks['part'+i]=!!r&&plain(p.p)===plain(r.p)&&p.t===r.t&&p.s===!!r.s});if(parts.length!==t.rows.length)marks.count=false;
+  }else{
+   const tags=tagList(t,st);for(const id of Object.keys(zones)){marks[id]=matchTags(tags.filter(tag=>st.placed[tag.id]===id).map(t=>t.value),t[id.slice(2)])}
+  }
+  return {marks,ok:Object.keys(marks).length>0&&Object.values(marks).every(Boolean)};
+ }
+ function signature(t,st){return JSON.stringify([st.answer,st.stress,st.parts,st.bounds,st.freeMarks,st.zeros,st.placed])}
+ function check(){
+  const t=current(),st=state();if(ended||!valid(t)){st.message='Заполните задание в редакторе перед проверкой.';st.tone='bad';renderFeedback();return}
+  st.result=evaluate(t,st);st.solved=st.result.ok;st.message=st.solved?'Великолепно! Разбор выполнен верно. 🏆':'Обнаружены ошибки. Проверьте внимательно.';st.tone=st.solved?'ok':'bad';
+  if(!st.solved){const key=signature(t,st);if(st.lastCharge!==key){st.lastCharge=key;if(Number(P.settings.lives)>0){lives=Math.max(0,lives-1);if(lives===0)endLoss('lives')}}}
+  render();
+ }
+ function renderFeedback(){
+  const t=current(),st=state();$('msg').textContent=ended?(ended==='time'?'Время истекло.':'Жизни закончились.'):st.message;$('msg').className='msg '+(ended?'bad':st.tone);
+  $('explanation').textContent=text(t?.explanation);$('explanation').hidden=!(t?.explanation&&(st.solved||(P.settings.feedback==='reveal'&&st.result&&!st.result.ok)));
+ }
+ function renderTask(){
+  const t=current(),body=$('taskBody');activeInput=null;hoverPart=null;hoverTag=null;body.replaceChildren();
+  $('checkBtn').disabled=!!ended||!valid(t);$('resetBtn').disabled=!!ended||!t;
+  if(!t){$('taskType').textContent='Нет заданий';$('wordTitle').textContent='';$('context').hidden=true;body.append(make('p','hint','Выберите режим с заданиями в редакторе.'));return}
+  $('taskType').textContent=typeNames[t.type];$('wordTitle').textContent=t.word;$('context').textContent=t.context;$('context').hidden=!t.context.trim();const wrap=make('div','task-body');
+  if(t.type==='phonetic')renderPhonetic(t,wrap);else if(t.type==='morphemic')renderMorphemic(t,wrap);else renderMorphology(t,wrap);
+  if(!valid(t))wrap.append(make('div','hint bad','Задание ещё не заполнено: проверка недоступна.'));body.append(wrap)
+ }
+ function render(){
+  $('titleScreen').hidden=screen!=='title';$('gameScreen').hidden=screen!=='task';$('winScreen').hidden=screen!=='win';$('loseScreen').hidden=screen!=='lose';renderProgress();
+  if(screen==='task'){renderTask();renderFeedback();renderProgress();if(queue.length&&solvedCount()===queue.length&&!finalEnabled()&&!state().message){$('msg').textContent='Все задания выполнены!';$('msg').className='msg ok'}}
+ }
+ function go(dir){if(ended)return;const n=page+dir;if(n<0||n>=queue.length)return;clearActive();page=n;render();$('taskCard').scrollTop=0;window.scrollTo(0,0)}
+ function endLoss(reason){ended=reason;if(finalEnabled()){screen='lose';window.scrollTo(0,0)}}
+ $('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
+ $('checkBtn').addEventListener('click',check);$('resetBtn').addEventListener('click',()=>{if(!current()||ended)return;clearActive();states.set(current().id,blank(current()));render()});
+ $('playBtn').addEventListener('click',()=>{screen='task';lastTick=Date.now();render();window.scrollTo(0,0)});
+ $('finishBtn').addEventListener('click',()=>{if(queue.length&&solvedCount()===queue.length){screen='win';render();window.scrollTo(0,0)}});
+ function replay(){loadProject(P,null,preview&&!testPlay?'task':(P.settings.titleEnabled?'title':'task'),true);window.scrollTo(0,0)}
+ for(const id of ['winReplay','loseReplay','restartInline'])$(id).addEventListener('click',replay);
+ setInterval(()=>{if(!P)return;const now=Date.now(),elapsed=Math.floor((now-lastTick)/1000);if(elapsed<1)return;lastTick+=elapsed*1000;if(screen!=='task'||ended||preview&&!testPlay||!Number(P.settings.timer)||!queue.length||solvedCount()===queue.length)return;time=Math.max(0,time-elapsed);if(!time){endLoss('time');render()}else renderProgress()},250);
+ loadProject(payload.project,payload.previewTaskId,preview?payload.previewScreen:null,true);
+ if(preview){window.addEventListener('message',ev=>{
+  if(ev.source!==parent||!['analiz-preview-sync','analysis-preview-sync'].includes(ev.data?.type)||!ev.data.project)return;const d=ev.data;validation=d.validation||null;
+  if(d.restart){testPlay=true;loadProject(d.project,null,d.project.settings?.titleEnabled?'title':'task',true)}
+  else{if(d.screen){testPlay=false;if(ended)ended=''}loadProject(d.project,d.activeTaskId??d.taskId??d.previewTaskId,d.screen==='game'?'task':d.screen,false)}
+ });parent.postMessage({type:'analiz-preview-ready'},'*')}
+}
 
-            const htmlCode = `<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --game-bg: ${colBg};
-            --game-gold: ${colGold};
-            --game-gold-dim: ${colDim};
-            --game-inner: ${colInner};
-            --game-text: ${colText};
-            --game-border: ${colBorder};
-            --game-hover: ${colHover};
-        }
+</script>
+  <script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const TYPES={phonetic:'Фонетика',morphemic:'Морфемика',morphology:'Морфология'};
+const MORPHS={prefix:'Приставка',root:'Корень',suffix:'Суффикс',ending:'Окончание',postfix:'Постфикс',link:'Соединительная гласная',zero:'Нулевое окончание'};
+const POSBANK={
+'существительное':['одушевлённое','неодушевлённое','собственное','нарицательное','1-е склонение','2-е склонение','3-е склонение','мужской род','женский род','средний род','единственное число','множественное число','именительный падеж','родительный падеж','дательный падеж','винительный падеж','творительный падеж','предложный падеж'],
+'прилагательное':['качественное','относительное','притяжательное','полная форма','краткая форма','положительная степень','сравнительная степень','превосходная степень','мужской род','женский род','средний род','единственное число','множественное число','именительный падеж','родительный падеж','дательный падеж','винительный падеж','творительный падеж','предложный падеж'],
+'глагол':['совершенный вид','несовершенный вид','переходный','непереходный','возвратный','невозвратный','I спряжение','II спряжение','изъявительное наклонение','условное наклонение','повелительное наклонение','прошедшее время','настоящее время','будущее время','1-е лицо','2-е лицо','3-е лицо','единственное число','множественное число','мужской род','женский род','средний род'],
+'местоимение':['личное','возвратное','притяжательное','указательное','определительное','вопросительное','относительное','отрицательное','неопределённое','1-е лицо','2-е лицо','3-е лицо','единственное число','множественное число','именительный падеж','родительный падеж','дательный падеж','винительный падеж','творительный падеж','предложный падеж'],
+'числительное':['количественное','порядковое','целое','дробное','собирательное','простое','сложное','составное','именительный падеж','родительный падеж','дательный падеж','винительный падеж','творительный падеж','предложный падеж'],
+'причастие':['действительное','страдательное','настоящее время','прошедшее время','совершенный вид','несовершенный вид','возвратное','невозвратное','полная форма','краткая форма','единственное число','множественное число','мужской род','женский род','средний род','именительный падеж','родительный падеж','дательный падеж','винительный падеж','творительный падеж','предложный падеж'],
+'деепричастие':['совершенный вид','несовершенный вид','возвратное','невозвратное','неизменяемое'],
+'наречие':['образа действия','места','времени','причины','цели','меры и степени','неизменяемое','сравнительная степень'],
+'предлог':['производный','непроизводный','простой','составной','неизменяемый'],
+'союз':['сочинительный','подчинительный','соединительный','противительный','разделительный','простой','составной','неизменяемый'],
+'частица':['формообразующая','отрицательная','смысловая','неизменяемая'],
+'междометие':['эмоциональное','побудительное','неизменяемое'],
+'категория состояния':['неизменяемая','состояние человека','состояние природы','оценка']};
+let project=defaultProject(),tab=project.activeType||'phonetic',previewTimer=0,compact=!!project.compactCode,dbPromise,stamp=0,restoring=true;
+const DRAFT='linguistic-analysis-draft-v1';
+function node(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
+function btn(txt,fn,cls='mini'){const b=node('button',txt,cls);b.type='button';b.onclick=fn;return b}
+function active(){return project.tasks.find(t=>t.id===project.activeId&&t.type===project.activeType)||project.tasks.find(t=>t.type===project.activeType)}
+function updateBankLabels(){const list=project.tasks.filter(t=>t.type===tab);document.querySelectorAll('[data-task-id]').forEach(x=>{const i=list.findIndex(t=>t.id===x.dataset.taskId);if(i>=0){x.textContent=(i+1)+'. '+(list[i].word||'Без слова');x.title=list[i].word||'Без слова'}})}
+function updateTitle(){const title=$('projectTitle');if(title)title.textContent=project.settings.title||'Лингвистический анализ'}
+function labelField(label,input,hint){const w=node('label',undefined,'field');w.append(node('span',label),input);if(hint)w.append(node('small',hint,'hint'));return w}
+function inputVal(value,fn,opt={}){const i=node(opt.multiline?'textarea':'input');if(!opt.multiline)i.type=opt.type||'text';i.value=value??'';if(opt.placeholder)i.placeholder=opt.placeholder;if(opt.min!==undefined)i.min=opt.min;if(opt.max!==undefined)i.max=opt.max;if(opt.step)i.step=opt.step;if(opt.id)i.id=opt.id;if(opt.multiline)i.rows=opt.rows||3;i.oninput=()=>fn(i.type==='number'||i.type==='range'?Number(i.value):i.value);return i}
+function selectVal(options,value,fn){const s=node('select');for(const opt of options){const a=Array.isArray(opt)?opt:[opt,opt];s.add(new Option(a[1],a[0]))}s.value=value??'';s.onchange=()=>fn(s.value);return s}
+function card(title,description,parent){const c=node('section',undefined,'section-card');c.append(node('h3',title));if(description)c.append(node('p',description,'hint'));parent.append(c);return c}
+function group(...children){const d=node('div',undefined,'field-row');d.append(...children);return d}
+function textField(o,k,label,parent,opt={}){const i=inputVal(o[k],v=>{o[k]=v;changed();opt.after?.(v)},opt);parent.append(labelField(label,i,opt.hint));return i}
+function selectField(o,k,label,parent,options){const s=selectVal(options,o[k],v=>{o[k]=v;changed();});parent.append(labelField(label,s));return s}
+function toggle(o,k,label,parent){const w=node('label',undefined,'mode-toggle');const i=node('input');i.type='checkbox';i.checked=!!o[k];i.onchange=()=>{o[k]=i.checked;changed()};w.append(i,node('span',label));parent.append(w);return i}
+function slider(o,k,label,parent,min,max,unit=''){const i=inputVal(o[k],v=>{o[k]=v;out.textContent=v+unit;changed()},{type:'range',min,max,step:1});const out=node('strong',String(o[k])+unit);const w=node('label',undefined,'field');w.append(group(node('span',label),out),i);parent.append(w)}
+function showStatus(msg,err=false){$('draftStatus').textContent=msg;$('draftStatus').dataset.error=String(err)}
+function setTab(t){tab=t;if(TYPES[t]){project.activeType=t;const ex=project.tasks.find(x=>x.type===t&&x.id===project.activeId)||project.tasks.find(x=>x.type===t);if(ex)project.activeId=ex.id;if(project.settings.playMode!=='all')project.settings.playMode=t;}$('previewScreen').value='task';render();changed()}
+function createTask(type,word=''){const t=newTask(type);if(word){if(type==='phonetic')syncPhoneticWord(t,word);else t.word=word;}project.tasks.push(t);project.activeId=t.id;return t}
+function selectTask(t){project.activeType=t.type;project.activeId=t.id;tab=t.type;render();changed()}
+function bank(parent){const c=card('Банк заданий','Каждое слово имеет собственный ключ и уровень сложности.',parent);
+ const list=node('div',undefined,'task-list');
+ const filtered=project.tasks.filter(x=>x.type===tab);if(!filtered.length)list.append(node('p','Нет заданий. Добавьте первое слово.','hint'));
+ filtered.forEach((t,i)=>{const row=node('div',undefined,'task-card');row.dataset.active=String(t.id===project.activeId);const name=btn((i+1)+'. '+(t.word||'Без слова'),()=>selectTask(t),'task-name');name.title=t.word||'Без слова';name.dataset.taskId=t.id;row.append(name);
+ const move=d=>{const ix=project.tasks.indexOf(t),other=filtered[i+d];if(!other)return;const j=project.tasks.indexOf(other);[project.tasks[ix],project.tasks[j]]=[project.tasks[j],project.tasks[ix]];render();changed()};
+ const up=btn('↑',()=>move(-1));up.disabled=i===0;up.title='Выше';const down=btn('↓',()=>move(1));down.disabled=i===filtered.length-1;down.title='Ниже';
+ const dupe=btn('⧉',()=>{let x=clone(t);x.id=uid();project.tasks.splice(project.tasks.indexOf(t)+1,0,x);selectTask(x)});dupe.title='Дублировать';
+ const del=btn('×',()=>{if(!confirm('Удалить это задание?'))return;project.tasks=project.tasks.filter(x=>x.id!==t.id);const next=project.tasks.find(x=>x.type===tab);project.activeId=next?.id||'';render();changed()},'mini danger');del.title='Удалить';row.append(up,down,dupe,del);list.append(row)});
+ c.append(list,btn('+ Добавить слово',()=>{selectTask(createTask(tab))},'primary'));
+ const details=node('details');details.append(node('summary','Добавить слова списком'));const bulk=inputVal('',()=>{},{multiline:true,placeholder:'Каждое слово с новой строки',rows:3});const b=btn('Добавить в банк',()=>{const words=bulk.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!words.length)return;for(const w of words)createTask(tab,w);render();changed()});details.append(bulk,b,node('p','После добавления заполните ключи. Необработанные задания не попадут в экспорт.','hint'));c.append(details);
+}
+function rowActions(rows,index,box,rerender,allowMove=true){if(allowMove){const move=d=>{const j=index+d;if(j<0||j>=rows.length)return;[rows[index],rows[j]]=[rows[j],rows[index]];rerender();changed()};const up=btn('↑',()=>move(-1));up.disabled=index===0;const down=btn('↓',()=>move(1));down.disabled=index===rows.length-1;box.append(up,down)}const del=btn('×',()=>{rows.splice(index,1);rerender();changed()},'mini danger');del.title='Удалить строку';box.append(del)}
+function phonetic(t,parent){const c=card('Слово и ударение','Буквы создаются из слова; звуки и характеристики задаёт учитель.',parent);
+ const word=inputVal(t.word,v=>{syncPhoneticWord(t,v);sylInput.value=t.syl;renderRows();refreshPhCounts();changed()},{id:'ph_word'});
+ c.append(labelField('Слово',word),labelField('Контекст (необязательно)',inputVal(t.context,v=>{t.context=v;changed()})));
+ const sylInput=textField(t,'syl','Слоги (варианты через |)',c,{hint:'Например: ёл-ка, 2 слога | ёл-ка. Разные варианты записи можно задать отдельно.'});
+ const stress=()=>{const v=[...t.word].filter(x=>/[аеёиоуыэюя]/iu.test(x)).length;return [['0','Не проверять ударение'],...Array.from({length:v},(_,i)=>[String(i+1),'Слог '+(i+1)])]};
+ let stressSel=selectVal(stress(),String(t.stress||0),v=>{t.stress=Number(v);changed()});c.append(labelField('Ударный слог',stressSel));
+ selectField(t,'phMode','Характеристика звука',c,[['text','Самостоятельный ввод'],['choice','Выбор признаков']]);
+ const rowsCard=card('Буквы, звуки, признаки','Пустая буква продолжает предыдущую (второй звук); пустой звук — буква без звука. Для альтернатив используйте |.',parent);
+ const rowsRoot=node('div');rowsCard.append(rowsRoot);
+ const counts=card('Количество','По умолчанию пересчитывается при изменении слова или строк.',parent);
+ const count1=inputVal(t.letters,v=>{t.letters=v;changed()},{type:'number',min:0,id:'ph_letters'}),count2=inputVal(t.sounds,v=>{t.sounds=v;changed()},{type:'number',min:0,id:'ph_sounds'});counts.append(group(labelField('Буквы',count1),labelField('Звуки',count2)));
+ function refreshPhCounts(){count1.value=t.letters;count2.value=t.sounds;const old=String(t.stress||0);stressSel.replaceChildren();for(const a of stress())stressSel.add(new Option(a[1],a[0]));stressSel.value=old;if(!stressSel.value){t.stress=0;stressSel.value='0'}}
+ function recount(){t.letters=[...t.word].filter(x=>/\p{L}/u.test(x)).length;t.sounds=t.rows.filter(x=>String(x.s||'').trim()).length;refreshPhCounts()}
+ function renderRows(){rowsRoot.replaceChildren();t.rows.forEach((r,i)=>{
+   const row=node('div',undefined,'section-card row-item');const h=node('div',undefined,'action-row');h.append(node('strong','Строка '+(i+1)));const rr=()=>{recount();renderRows()};rowActions(t.rows,i,h,rr);row.append(h);
+   const l=inputVal(r.l,v=>{r.l=v;recount();changed()},{placeholder:'ё'});const s=inputVal(r.s,v=>{r.s=v;recount();changed()},{placeholder:"й'"});row.append(group(labelField('Буква',l),labelField('Звук / пусто',s)));
+   row.append(labelField('Характеристика (варианты через |)',inputVal(r.c,v=>{r.c=v;changed()},{placeholder:'согласный, звонкий непарный, мягкий непарный'})));
+   const add=btn('+ Второй звук',()=>{t.rows.splice(i+1,0,{l:'',s:'',c:''});recount();renderRows();changed()});row.append(add);rowsRoot.append(row)
+ });}
+ renderRows();rowsCard.append(btn('+ Строка',()=>{t.rows.push({l:'',s:'',c:''});renderRows();changed()}));
+}
+function morphemic(t,parent){const c=card('Строение слова','Составьте правильный разбор. В свободном режиме ученик сам выделяет границы морфем.',parent);
+ textField(t,'word','Слово',c,{id:'mo_word'});textField(t,'context','Контекст (необязательно)',c);selectField(t,'moMode','Сложность',c,[['guided','Готовые части: назначить тип'],['free','Самостоятельно выделить морфемы']]);
+ const root=node('div');c.append(root);
+ function rows(){root.replaceChildren();t.rows.forEach((r,i)=>{const row=node('div',undefined,'section-card row-item');const h=node('div',undefined,'action-row');h.append(node('strong','Морфема '+(i+1)));rowActions(t.rows,i,h,rows);row.append(h);const p=inputVal(r.p,v=>{r.p=v;changed()},{placeholder:'часть слова'});const s=selectVal(Object.entries(MORPHS),r.t,v=>{r.t=v;if(v==='zero'){r.p='';r.s=false;rows()}else p.disabled=false;changed()});p.disabled=r.t==='zero';row.append(group(labelField('Часть слова',p),labelField('Тип',s)));toggle(r,'s','Входит в основу',row);root.append(row)})}
+ rows();c.append(btn('+ Морфема',()=>{t.rows.push({p:'',t:'root',s:true});rows();changed()}),btn('Собрать слово из морфем',()=>{t.word=t.rows.map(r=>r.p).join('');render();changed()}));
+}
+function morphology(t,parent){const c=card('Слово в контексте','Контекст помогает исключить неоднозначные признаки.',parent);
+ textField(t,'word','Слово',c,{id:'ml_word'});textField(t,'context','Предложение или словосочетание',c,{multiline:true});
+ const posInput=textField(t,'pos','Часть речи',c,{hint:'Допустимые варианты через |.'});const bankSelector=selectVal([['','Выберите часть речи'],...Object.keys(POSBANK)],'',v=>{if(!v)return;t.pos=v;posInput.value=v;fillBank();changed()});c.append(labelField('Шаблон части речи',bankSelector));textField(t,'base','Начальная форма',c);
+ const constInput=textField(t,'const','Постоянные признаки (через запятую)',c,{multiline:true,hint:'Варианты одного признака через |.'});
+ const nonconstInput=textField(t,'nonconst','Непостоянные признаки (через запятую)',c,{multiline:true});
+ textField(t,'role','Синтаксическая роль',c);const fakeInput=textField(t,'fake','Лишние варианты (через запятую)',c,{multiline:true});
+ const kit=card('Библиотека грамматических признаков','Выберите поле, затем нажмите нужный признак. Можно редактировать текст вручную.',parent);
+ const dest=selectVal([['const','Постоянные'],['nonconst','Непостоянные'],['fake','Лишние варианты']],'nonconst',()=>{});kit.append(dest);const tags=node('div',undefined,'action-row');kit.append(tags);
+ function fillBank(){tags.replaceChildren();const source=POSBANK[t.pos.toLowerCase().trim()]||[...new Set(Object.values(POSBANK).flat())];for(const v of source)tags.append(btn(v,()=>{const k=dest.value,items=t[k].split(',').map(x=>x.trim()).filter(Boolean);if(!items.includes(v))items.push(v);t[k]=items.join(', ');({const:constInput,nonconst:nonconstInput,fake:fakeInput})[k].value=t[k];changed()},'chip'))}
+ posInput.addEventListener('change',fillBank);fillBank();
+}
+function renderTask(parent){bank(parent);const t=active();if(!t)return;if(t.type==='phonetic')phonetic(t,parent);else if(t.type==='morphemic')morphemic(t,parent);else morphology(t,parent);const c=card('Пояснение','Будет показано согласно правилам обратной связи.',parent);textField(t,'explanation','Пояснение к разбору',c,{multiline:true})}
+function rules(parent){const s=project.settings;const c=card('Режим прохождения','Выберите один вид разбора или все три в общей игре. Банк и ключи не удаляются.',parent);selectField(s,'playMode','Что включить в игру',c,[['all','Все три вида разбора'],...Object.entries(TYPES)]);
+ const r=card('Сложность и прогресс','Ноль жизней означает отсутствие ограничения. Ноль секунд — без таймера.',parent);
+ r.append(group(labelField('Жизни',inputVal(s.lives,v=>{s.lives=Math.max(0,Math.min(99,Math.trunc(v)));changed()},{type:'number',min:0,max:99})),labelField('Таймер (сек.)',inputVal(s.timer,v=>{s.timer=Math.max(0,Math.min(86400,Math.trunc(v)));changed()},{type:'number',min:0,max:86400}))));
+ r.append(labelField('Баллы за верный разбор',inputVal(s.points,v=>{s.points=Math.max(0,Math.min(10000,Math.trunc(v)));changed()},{type:'number',min:0,max:10000})));
+ toggle(s,'shuffle','Перемешать задания',r);toggle(s,'showProgress','Показывать прогресс и баллы',r);
+ const f=card('При неверном ответе','Ученик получает возможность исправить разбор. При исчерпании жизней — экран поражения.',parent);selectField(s,'feedback','Обратная связь',f,[['retry','Сообщить об ошибке, повторить'],['highlight','Подсветить ошибки'],['reveal','Показать правильный разбор']]);
+}
+async function imageData(file){if(!file||!/^image\/(png|jpeg|webp|gif)$/.test(file.type))throw Error('Выберите PNG, JPEG, WebP или GIF.');if(file.size>35*1024*1024)throw Error('Файл слишком большой (максимум 35 МБ).');
+ const raw=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(file)});
+ const im=await new Promise((ok,no)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=()=>no(Error('Не удалось открыть изображение.'));x.src=raw});
+ // Preserve GIF/APNG/animated WebP as uploaded. Optimize static media only.
+ let animated=file.type==='image/gif';
+ if(!animated&&(file.type==='image/png'||file.type==='image/webp')){
+   const bytes=new Uint8Array(await file.arrayBuffer());let off=file.type==='image/png'?8:12;
+   while(off+8<=bytes.length){const dv=new DataView(bytes.buffer,off),png=file.type==='image/png';
+      const type=String.fromCharCode(...bytes.slice(off+(png?4:0),off+(png?8:4)));
+      if(type==='acTL'||type==='ANIM'||type==='ANMF'){animated=true;break}
+      const len=png?dv.getUint32(0,false):dv.getUint32(4,true);if(len>bytes.length)break;
+      off+=png?12+len:8+len+(len%2);
+   }
+ }
+ if(!animated&&(file.size>300000||im.width>1920||im.height>1920)){
+   const can=document.createElement('canvas'),scale=Math.min(1,1920/Math.max(im.width,im.height));
+   can.width=Math.max(1,Math.round(im.width*scale));can.height=Math.max(1,Math.round(im.height*scale));
+   can.getContext('2d').drawImage(im,0,0,can.width,can.height);
+   const v=can.toDataURL(file.type==='image/jpeg'?'image/jpeg':'image/webp',.94);
+   if(v.startsWith('data:image/')&&v.length<raw.length)return v
+ }
+ if(raw.length>16000000)throw Error('Изображение слишком большое для проекта. Уменьшите файл, сохраняя анимацию.');return raw}
+function media(key,label,parent){const s=project.settings;const w=node('div',undefined,'upload-row');w.append(node('strong',label));const img=node('img');img.alt=label;img.hidden=!s[key];if(s[key])img.src=s[key];const i=node('input');i.type='file';i.accept='image/png,image/jpeg,image/webp,image/gif';i.onchange=async()=>{if(!i.files[0])return;try{const data=await imageData(i.files[0]);s[key]=data;render();changed()}catch(e){alert(e.message)}finally{i.value=''}};w.append(img,i,btn('Удалить изображение',()=>{s[key]='';render();changed()},'mini danger'));parent.append(w)}
+function design(parent){const s=project.settings;const c=card('Палитра игры','Изменения относятся к игре, а не к внешнему виду редактора.',parent);const colors={bg:'Фон',gold:'Основной цвет',inner:'Внутренний фон',dim:'Приглушённый цвет',text:'Текст',border:'Границы',hover:'Выделение'};for(const [k,l] of Object.entries(colors))c.append(labelField(l,inputVal(s[k],v=>{s[k]=v;changed()},{type:'color',id:'clr_'+k})));
+ const presets=node('div',undefined,'action-row');for(const [name,vals] of [['Классика',['#112119','#d4b572','#0b1511','#9a8451','#d1dad6','#233b2d','#f3d48d']],['Море',['#e8f4fd','#246c9d','#ffffff','#517d98','#15364b','#b0d1e6','#1979b6']],['Карамель',['#fff5df','#a65325','#ffffff','#80572d','#4b2c18','#d9b382','#e0833c']]])presets.append(btn(name,()=>{Object.keys(colors).forEach((k,i)=>s[k]=vals[i]);render();changed()},'chip'));c.append(presets);
+ const t=card('Шрифт и размеры','Настройте читабельность на интерактивной доске и телефоне.',parent);selectField(s,'font','Шрифт',t,[['Georgia, serif','Georgia'],['Arial, sans-serif','Arial'],['Verdana, sans-serif','Verdana'],['Trebuchet MS, sans-serif','Trebuchet'],['Comic Sans MS, cursive','Comic Sans'],['system-ui, sans-serif','Системный']]);slider(s,'size','Текст',t,12,32,' px');slider(s,'wordSize','Слово',t,16,56,' px');slider(s,'buttonSize','Кнопки',t,10,28,' px');const m=card('Сцена','Загрузите фон и персонажа отдельно.',parent);media('bgImage','Фон игры',m);media('heroImage','Персонаж на игровом поле',m)}
+function screens(parent){const s=project.settings;const c=card('Титульный экран','Можно начать сразу с задания.',parent);toggle(s,'titleEnabled','Показывать титульный экран',c);textField(s,'title','Название игры',c);textField(s,'description','Правила и предыстория',c,{multiline:true});media('titleImage','Изображение титульного экрана',c);
+ const f=card('Экраны результатов','Настраиваются независимо друг от друга.',parent);toggle(s,'finalEnabled','Показывать финальные экраны',f);textField(s,'winTitle','Заголовок победы',f);textField(s,'winText','Текст победы',f,{multiline:true});media('winImage','Картинка победы',f);textField(s,'loseTitle','Заголовок поражения',f);textField(s,'loseText','Текст поражения',f,{multiline:true});media('loseImage','Картинка поражения',f)}
+function renderValidation(){const root=$('validation');const issues=validateProject(project);root.replaceChildren();root.dataset.error=String(issues.length>0);if(issues.length){const d=node('details');d.append(node('summary','⚠ До экспорта: '+issues.length+' замечаний'));const ul=node('ul');for(const s of issues)ul.append(node('li',s));d.append(ul);root.append(d)}else root.append(node('span','✓ Задания готовы к экспорту'))}
+function updateModeBar(){const m=$('modeBar');if(m){const n=project.tasks.filter(t=>project.settings.playMode==='all'||t.type===project.settings.playMode).length;const suffix=n%100>=11&&n%100<=14?'заданий':n%10===1?'задание':n%10>=2&&n%10<=4?'задания':'заданий';m.replaceChildren(node('span','Экспорт: '+(project.settings.playMode==='all'?'все разборы':TYPES[project.settings.playMode]),'chip'),node('span',n+' '+suffix,'chip'))}}
+function render(){const root=$('settingsPanel');root.replaceChildren();document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x.dataset.tab===tab);x.setAttribute('aria-selected',String(x.dataset.tab===tab))});if(TYPES[tab])renderTask(root);else if(tab==='rules')rules(root);else if(tab==='design')design(root);else screens(root);updateModeBar();
+ $('compactCode').textContent=compact?'Вернуть обычный код':'Облегчить код';$('compactCode').setAttribute('aria-pressed',String(compact));updateTitle();renderValidation()}
+function refreshPreview(){clearTimeout(previewTimer);const screen=$('previewScreen').value;let id=screen==='test'?null:active()?.id||project.tasks[0]?.id||null;try{$('gamePreview').srcdoc=buildGame(project,false,id,screen==='test'?'task':screen)}catch(e){$('gamePreview').srcdoc='<p>Заполните задание для предпросмотра.</p>';console.error(e)}}
+function changed(){if(restoring)return;project.compactCode=compact;project.settings.compactCode=compact;renderValidation();updateTitle();updateBankLabels();updateModeBar();clearTimeout(previewTimer);previewTimer=setTimeout(refreshPreview,180);saveDraft()}
+function openDB(){if(!globalThis.indexedDB)return Promise.reject(Error('Нет IndexedDB'));if(!dbPromise)dbPromise=new Promise((ok,no)=>{const r=indexedDB.open('linguistic-analysis-projects',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('drafts'))r.result.createObjectStore('drafts')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('Хранилище заблокировано'))});return dbPromise}
+async function writeDraft(record){const db=await openDB();await new Promise((ok,no)=>{const tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put(record,'active');tx.oncomplete=ok;tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error||Error())})}
+async function findDraft(){let a,b;try{a=JSON.parse(localStorage.getItem(DRAFT)||'null')}catch{}try{const db=await openDB();b=await new Promise((ok,no)=>{const r=db.transaction('drafts','readonly').objectStore('drafts').get('active');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch{}for(const v of [a,b].filter(Boolean).sort((a,b)=>(b.stamp||0)-(a.stamp||0))){try{return normalizeProject(v.project)}catch{}}return null}
+function saveDraft(){if(restoring)return;const n=stamp=Math.max(Date.now(),stamp+1),rec={stamp:n,project:clone(project)};let local=false;try{localStorage.setItem(DRAFT,JSON.stringify(rec));local=true}catch{}showStatus(local?'● Черновик сохранён':'Сохраняем черновик…');writeDraft(rec).then(()=>{if(n===stamp)showStatus('● Черновик сохранён')}).catch(()=>{if(n===stamp&&!local)showStatus('⚠ Не удалось сохранить автоматически. Скачайте проект.',true)})}
+function useProject(p){project=p;compact=!!p.compactCode;tab=p.activeType||'phonetic';$('previewScreen').value='task';render();refreshPreview();saveDraft()}
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function basename(){return (project.settings.title||'Лингвистический анализ').replace(/[\\/:*?"<>|]/g,'-').slice(0,80)}
+function checkExport(){const issues=validateProject(project);if(issues.length){alert('Нельзя экспортировать незаполненный проект:\n'+issues.slice(0,10).join('\n'));return false}return true}
+function embed(html){return '<iframe title="Лингвистический анализ" style="display:block;width:100%;height:100%;min-height:290px;border:0;background:transparent" width="100%" height="650" sandbox="allow-scripts" srcdoc="'+html.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'"></iframe>'}
+function generated(){return embed(buildGame(project,compact,null,'task'))}
+function sizeText(){try{return Math.round(new Blob([generated()]).size/1024)+' КБ'}catch{return '—'}}
+async function copyCode(){if(!checkExport())return;const code=generated();let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{}if(!ok){const a=node('textarea');a.value=code;a.style.position='fixed';a.style.top='0';a.style.left='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')===true}catch{}a.remove()}if(ok){showStatus('✓ Код скопирован · '+sizeText());return}const dialog=node('dialog');const ta=node('textarea');ta.value=code;ta.rows=8;dialog.append(node('h3','Копирование запрещено браузером'),node('p','Выделите код и скопируйте вручную.'),ta,btn('Закрыть',()=>{dialog.close();dialog.remove()}));document.body.append(dialog);dialog.showModal();ta.select();showStatus('Код не скопирован автоматически',true)}
+document.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>setTab(x.dataset.tab));
+$('newProject').onclick=()=>{if(confirm('Создать новый проект? Сначала скачайте текущий, если он ещё нужен.'))useProject(defaultProject())};
+$('loadProject').onclick=()=>$('fileProject').click();
+$('fileProject').onchange=async()=>{const f=$('fileProject').files[0];if(!f)return;try{const p=normalizeProject(JSON.parse(await f.text()));if(confirm('Открыть файл вместо текущего черновика?'))useProject(p)}catch(e){alert('Не удалось открыть проект: '+e.message)}finally{$('fileProject').value=''}};
+$('saveProject').onclick=()=>{project.compactCode=compact;project.settings.compactCode=compact;download(basename()+'.analysis.json',JSON.stringify(project,null,2),'application/json');showStatus('✓ Файл проекта сохранён')};
+$('downloadHtml').onclick=()=>{if(checkExport())download(basename()+'.html',buildGame(project,compact,null,'task'),'text/html')};
+$('compactCode').onclick=()=>{compact=!compact;project.compactCode=compact;project.settings.compactCode=compact;render();saveDraft();showStatus((compact?'Облегчённый код: ':'Обычный код: ')+sizeText())};
+$('copyCode').onclick=copyCode;
+$('previewSize').onchange=()=>{const v=$('previewSize').value;$('previewHost').dataset.size=v;$('gamePreview').dataset.device=v};
+$('previewScreen').onchange=refreshPreview;$('previewRefresh').onclick=refreshPreview;
+window.addEventListener('pagehide',saveDraft);
+(async()=>{showStatus('Загружаем черновик…');try{const p=await findDraft();if(p){project=p;compact=!!p.compactCode;tab=p.activeType||'phonetic'}}finally{restoring=false;render();refreshPreview();showStatus('● Черновик готов')}})();
 
-        html, body { 
-            width: 100%;
-            height: 100%; margin: 0; padding: 0; 
-            background: transparent !important; color: var(--game-text); font-family: 'Playfair Display', serif;
-            box-sizing: border-box; overflow: hidden;
-            position: relative;
-        }
-        
-        .wrapper { 
-            width: 100%; height: 100%; position: relative;
-            padding: 0 !important; margin: 0 !important; box-sizing: border-box; 
-            display: flex; flex-direction: column;
-            align-items: stretch; justify-content: stretch;
-        }
-
-        .card {
-            background: var(--game-bg) !important;
-            border: none !important;
-            padding: 15px 20px !important; 
-            width: 100%;
-            height: 100%; 
-            box-sizing: border-box;
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            overflow-y: auto;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        .card::-webkit-scrollbar { width: 6px; }
-        .card::-webkit-scrollbar-track { background: var(--game-inner); }
-        .card::-webkit-scrollbar-thumb { background: var(--game-gold-dim); border-radius: 3px; }
-
-        .wrapper h2 { font-family: 'Cinzel', serif;
-            color: var(--game-gold); margin-top: 0; margin-bottom: 10px; text-align: center; font-size: 18px; text-transform: uppercase;
-            letter-spacing: 1px;}
-        .word-title { font-size: 24px; font-weight: bold; color: var(--game-hover); text-align: center;
-            margin-bottom: 15px; letter-spacing: 2px;}
-        
-        .wrapper input { background: var(--game-inner);
-            border: 1px solid var(--game-border) !important; color: var(--game-text); padding: 6px; border-radius: 4px; font-size: 14px; font-family: 'Playfair Display', serif; box-sizing: border-box;
-            width: 100%; min-width: 0;}
-        .wrapper input:focus { outline: none; border-color: var(--game-gold) !important;
-        }
-        
-        .btn { background: var(--game-gold) !important;
-            color: var(--game-inner) !important; border: none !important; padding: 10px 15px !important; font-family: 'Cinzel', serif; font-weight: bold; cursor: pointer; border-radius: 6px !important;
-            width: 100%; transition: 0.3s; font-size: 14px; box-sizing: border-box;
-            flex-shrink: 0;}
-        .btn:hover { background: var(--game-hover) !important;
-        }
-        .msg { margin-top: 10px; font-weight: bold; font-family: 'Cinzel', serif; text-align: center;
-            font-size: 16px; min-height: 20px; transition: transform 0.15s, opacity 0.15s;}
-
-        /* Фонетика */
-        .ph-row { display: flex;
-            gap: 15px; margin-bottom: 20px !important; align-items: center; flex-wrap: nowrap; width: 100%; max-width: 700px; justify-content: center;
-            box-sizing: border-box;}
-        .ph-l { font-weight: bold; font-size: 18px; min-width: 25px; text-align: center;
-            color: var(--game-gold);}
-        .ph-s { width: 50px !important; min-width: 45px !important; text-align: center; font-weight: bold; }
-        .ph-c { flex: 1; width: 100%;}
-        .kb { display: flex; flex-wrap: wrap; gap: 8px; background: var(--game-inner); padding: 15px; border: 1px solid var(--game-border); border-radius: 6px; justify-content: center; margin-bottom: 25px; width: 100%; max-width: 700px; box-sizing: border-box;}
-        .kb-btn { background: var(--game-bg); border: 1px solid var(--game-gold-dim) !important; color: var(--game-text); padding: 8px; min-width: 32px; text-align: center; cursor: pointer; border-radius: 4px; font-weight: bold; font-size: 14px; box-sizing: border-box; transition: 0.2s;}
-        .kb-btn:active, .kb-btn:hover { background: var(--game-gold); color: var(--game-inner); border-color: var(--game-gold) !important; }
-
-        /* Морфемика */
-        .morph-zone { display: flex; font-size: 28px; justify-content: center; margin-top: 50px !important; margin-bottom: 25px !important; letter-spacing: 1px; font-weight: bold; flex-wrap: nowrap; width: 100%; position: relative;}
-        .m-part { position: relative; cursor: pointer; padding: 0 1px 15px 1px !important; margin: 0 !important; transition: color 0.2s;}
-        .m-part:hover { color: var(--game-gold); }
-        .m-svg-top { position: absolute; top: -25px !important; left: 0; width: 100%; height: 30px !important; pointer-events: none; overflow: visible !important;}
-        .m-svg-ending { position: absolute; top: 0px; left: -2px; width: calc(100% + 4px); height: calc(100% - 15px); pointer-events: none; z-index: 1;}
-        .m-svg-stem { position: absolute; bottom: 0; left: 0; width: 100%; height: 12px !important; pointer-events: none; overflow: visible !important;}
-        .m-tools { display: flex; gap: 8px !important; justify-content: center; flex-wrap: wrap; margin-bottom: 15px !important; width: 100%; align-items: center; box-sizing: border-box;}
-        .m-tool { border: 2px solid var(--game-border) !important; padding: 6px 10px !important; cursor: pointer; border-radius: 6px !important; color: var(--game-gold-dim); font-family: 'Cinzel', serif; font-size: 12px; font-weight: bold; text-align: center; transition: 0.2s;}
-        .m-tool.active, .m-tool:hover { background: var(--game-border) !important; color: var(--game-gold) !important; border-color: var(--game-gold) !important; box-shadow: 0 0 10px rgba(212,181,114,0.4) !important; }
-        .wrapper path, .wrapper rect { stroke: var(--game-gold); fill: none; stroke-width: 2.5; }
-
-        /* Морфология */
-        .tag-bank { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: rgba(0,0,0,0.5); border-radius: 8px; justify-content: center; min-height: 40px; margin-bottom: 25px !important; width: 100%; max-width: 700px; box-sizing: border-box;}
-        .tag { background: var(--game-border) !important; border: 1px solid var(--game-gold) !important; padding: 5px 10px !important; border-radius: 15px !important; font-size: 13px; cursor: pointer; user-select: none; transition: 0.2s; color: var(--game-hover); text-align: center;}
-        .tag.selected { background: var(--game-gold) !important; color: var(--game-inner) !important; transform: scale(1.05); box-shadow: 0 0 10px rgba(212,181,114,0.6) !important;}
-        .drop-zone { border: 2px dashed var(--game-gold-dim) !important; padding: 8px !important; border-radius: 6px !important; margin-bottom: 12px !important; min-height: 35px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: pointer; transition: 0.2s; background: rgba(0,0,0,0.2) !important; width: 100%; max-width: 700px; box-sizing: border-box;}
-        .drop-zone:hover { background: rgba(212,181,114,0.1) !important; }
-        .dz-title { font-family: 'Cinzel', serif; color: var(--game-gold-dim); font-size: 11px; width: 100%; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 1px;}
-    </style>
-</head>
-<body>
-    <div class="wrapper"><div class="card" id="app"></div></div>
-    <script>
-        const data = ${dataStr};
-        const app = document.getElementById('app');
-
-        window.lastInputTarget = null;
-        let activeTag = null;
-        window.hoveredPartIndex = null;
-        window.hoveredMorphTag = null;
-
-        function normalizeStr(str) {
-            return str.toLowerCase().replace(/[,.\\[\\]()]/g, '').replace(/ё/g, 'е').split(/\\s+/).filter(Boolean).sort().join(' ');
-        }
-
-        function render() {
-            let h = '<h2>' + (data.type==='phonetic'?'Фонетический':data.type==='morphemic'?'Морфемный':'Морфологический') + ' разбор</h2>';
-            
-            if(data.type === 'phonetic') {
-                h += '<div class="word-title">' + data.word + '</div>';
-                h += '<div style="display:flex; justify-content:center; width:100%; max-width:700px; box-sizing:border-box; margin-bottom:15px;">';
-                h += '<div style="display:flex; align-items:center; gap:8px; justify-content:center; font-size:16px;">Слоги: <input type="text" id="ph_syl" style="width:250px; max-width:100%;"></div></div>';
-                h += '<div style="color:var(--game-gold-dim); text-align:center; font-size:11px; margin-bottom:5px;">Клавиатура звуков (кликните поле звука, затем букву):</div>';
-                
-                const sounds = ["а","о","у","э","и","ы","б","б'","п","п'","в","в'","ф","ф'","г","г'","к","к'","д","д'","т","т'","ж","ш","з","з'","с","с'","х","х'","ц","ч'","щ'","й'","л","л'","м","м'","н","н'","р","р'"];
-                h += '<div class="kb">';
-                sounds.forEach(s => {
-                    h += '<div class="kb-btn" data-sound="[' + s + ']">' + s + '</div>';
-                });
-                h += '</div>';
-
-                data.rows.forEach((r, i) => {
-                    h += '<div class="ph-row"><div class="ph-l">'+r.l+'</div>';
-                    h += '<input type="text" class="ph-s" id="s_'+i+'" placeholder="[ ]">';
-                    h += '<input type="text" class="ph-c" id="c_'+i+'" placeholder="Опишите звук..."></div>';
-                });
-
-                h += '<div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap; width:100%; max-width:700px; box-sizing:border-box; margin-top:20px;">';
-                h += '<div style="display:flex; align-items:center; gap:8px; font-size:16px; font-weight:bold; color:var(--game-gold);">Букв: <input type="number" id="ans_letters" style="max-width:60px; text-align:center;"></div>';
-                h += '<div style="display:flex; align-items:center; gap:8px; font-size:16px; font-weight:bold; color:var(--game-gold);">Звуков: <input type="number" id="ans_sounds" style="max-width:60px; text-align:center;"></div>';
-                h += '</div>';
-            } 
-            else if(data.type === 'morphemic') {
-                h += '<div class="word-title" style="margin-bottom:5px;">' + data.rows.map(r => r.p).join('') + '</div>';
-                h += '<div style="text-align:center; color:var(--game-gold-dim); margin-bottom:15px; font-size:13px; width: 100%;">Выберите инструмент и кликните на часть слова</div>';
-                h += '<div class="m-tools"><div class="m-tool" data-t="prefix">Приставка</div><div class="m-tool" data-t="root">Корень</div><div class="m-tool" data-t="suffix">Суффикс</div><div class="m-tool" data-t="ending">Окончание</div><div class="m-tool" data-t="postfix">Постфикс</div><div class="m-tool" data-t="stem">Основа</div></div>';
-                h += '<div class="morph-zone">';
-                data.rows.forEach((r, i) => h += '<div class="m-part" data-i="'+i+'">' + r.p + '</div>');
-                h += '</div>';
-            }
-            else if(data.type === 'morphology') {
-                h += '<div class="word-title">' + data.word + '</div>';
-                h += '<div style="text-align:center; color:var(--game-gold-dim); margin-bottom:10px; font-size:13px; width: 100%;">Нажмите на плашку, затем на нужное поле ниже, чтобы переместить её.</div>';
-                let allTags = [];
-                [data.pos, data.base, data.role].forEach(t => { if(t.trim()) allTags.push(t.trim()); });
-                data.const.split(',').concat(data.nonconst.split(','), data.fake.split(',')).forEach(t => { if(t.trim()) allTags.push(t.trim()); });
-                allTags = allTags.sort(() => Math.random() - 0.5);
-
-                h += '<div class="tag-bank" id="bank">';
-                allTags.forEach((t, i) => h += '<div class="tag" id="tag_'+i+'">'+t+'</div>');
-                h += '</div>';
-                const zones = [
-                    {id: 'z_pos', n: 'Часть речи'}, {id: 'z_base', n: 'Начальная форма'},
-                    {id: 'z_const', n: 'Постоянные признаки'}, {id: 'z_nonconst', n: 'Непостоянные признаки'},
-                    {id: 'z_role', n: 'Синтаксическая роль'}
-                ];
-                zones.forEach(z => h += '<div class="drop-zone" id="'+z.id+'"><div class="dz-title">'+z.n+'</div></div>');
-            }
-
-            h += '<div style="display: flex; gap: 15px; width: 100%; max-width: 700px; margin-top: auto; justify-content: center;">';
-            h += '<button class="btn" id="resetBtn" style="background: transparent !important; border: 1px solid var(--game-gold) !important; color: var(--game-gold) !important; margin-top: 0; flex: 1;">СБРОСИТЬ</button>';
-            h += '<button class="btn" id="checkBtn" style="margin-top: 0; flex: 1;">ПРОВЕРИТЬ</button>';
-            h += '</div>';
-            h += '<div id="msg" class="msg"></div>';
-            app.innerHTML = h;
-
-            document.getElementById('checkBtn').addEventListener('click', check);
-            document.getElementById('resetBtn').addEventListener('click', render);
-
-            if(data.type === 'phonetic') {
-                document.querySelectorAll('.ph-s').forEach(inp => {
-                    inp.addEventListener('focus', function() { window.lastInputTarget = this; });
-                    inp.addEventListener('click', function() { window.lastInputTarget = this; });
-                });
-                document.querySelectorAll('.kb-btn').forEach(btn => {
-                    btn.addEventListener('click', function(e) {
-                        e.preventDefault(); 
-                        if(window.lastInputTarget) {
-                            window.lastInputTarget.value += this.dataset.sound;
-                            window.lastInputTarget.focus();
-                        }
-                    });
-                });
-            }
-            else if(data.type === 'morphemic') {
-                initMorphemic();
-            }
-            else if(data.type === 'morphology') {
-                document.querySelectorAll('.tag').forEach(tag => {
-                    tag.addEventListener('click', function(e) { handleTagClick(this, e); });
-                    tag.addEventListener('mouseenter', () => window.hoveredMorphTag = tag);
-                    tag.addEventListener('mouseleave', () => window.hoveredMorphTag = null);
-                });
-                document.querySelectorAll('.drop-zone, #bank').forEach(zone => {
-                    zone.addEventListener('click', function() { handleZoneClick(this); });
-                });
-            }
-        }
-
-        let selTool = null, userParts = [], userStems = [];
-        
-        function initMorphemic() {
-            userParts = data.rows.map(() => '');
-            userStems = data.rows.map(() => false);
-
-            document.querySelectorAll('.m-tool').forEach(t => t.addEventListener('click', function() {
-                document.querySelectorAll('.m-tool').forEach(ti => ti.classList.remove('active'));
-                this.classList.add('active'); selTool = this.dataset.t;
-            }));
-
-            document.querySelectorAll('.m-part').forEach(p => {
-                p.addEventListener('mouseenter', () => window.hoveredPartIndex = p.dataset.i);
-                p.addEventListener('mouseleave', () => window.hoveredPartIndex = null);
-
-                p.addEventListener('click', function() {
-                    if(!selTool) return;
-                    let idx = parseInt(this.dataset.i);
-
-                    if(selTool === 'stem') {
-                        userStems[idx] = !userStems[idx];
-                        renderStems();
-                    } else {
-                        userParts[idx] = selTool;
-                        renderTopPart(this, selTool);
-                    }
-                });
-            });
-        }
-
-        function renderTopPart(element, tool) {
-            let svg = '';
-            if(tool === 'ending') {
-                svg = '<svg class="m-svg-ending" preserveAspectRatio="none" viewBox="0 0 100 100"><rect x="0" y="0" width="100" height="100" style="stroke:var(--game-gold); fill:none; stroke-width:4;"/></svg>';
-            } else {
-                svg = '<svg class="m-svg-top" preserveAspectRatio="none" viewBox="0 0 100 20">';
-                if(tool === 'prefix') svg += '<path d="M 5,20 L 5,5 L 95,5 L 95,15"/>';
-                else if(tool === 'root') svg += '<path d="M 0,20 Q 50,0 100,20"/>';
-                else if(tool === 'suffix') svg += '<path d="M 0,20 L 50,5 L 100,20"/>';
-                else if(tool === 'postfix') svg += '<path d="M 0,20 L 25,5 L 50,20 M 50,20 L 75,5 L 100,20"/>';
-                svg += '</svg>';
-            }
-            
-            let oldTop = element.querySelector('.m-svg-top'); if(oldTop) oldTop.remove();
-            let oldEnd = element.querySelector('.m-svg-ending'); if(oldEnd) oldEnd.remove();
-            element.innerHTML += svg;
-        }
-
-        function renderStems() {
-            document.querySelectorAll('.m-part').forEach((p, i) => {
-                let old = p.querySelector('.m-svg-stem'); if(old) old.remove();
-                if(userStems[i]) {
-                    let isStart = (i === 0 || !userStems[i-1]);
-                    let isEnd = (i === userStems.length - 1 || !userStems[i+1]);
-                    
-                    let path = "";
-                    if (isStart && isEnd) { path = "M 2,0 L 2,10 L 98,10 L 98,0"; }
-                    else if (isStart) { path = "M 2,0 L 2,10 L 100,10"; }
-                    else if (isEnd) { path = "M 0,10 L 98,10 L 98,0"; }
-                    else { path = "M 0,10 L 100,10"; }
-                    
-                    let svg = '<svg class="m-svg-stem" preserveAspectRatio="none" viewBox="0 0 100 12"><path d="'+path+'"/></svg>';
-                    p.innerHTML += svg;
-                }
-            });
-        }
-
-        function handleTagClick(tag, e) {
-            e.stopPropagation();
-            if(activeTag) activeTag.classList.remove('selected');
-            if(activeTag === tag) { activeTag = null; return; }
-            activeTag = tag;
-            tag.classList.add('selected');
-        }
-
-        function handleZoneClick(zone) {
-            if(!activeTag) return;
-            zone.appendChild(activeTag);
-            activeTag.classList.remove('selected');
-            activeTag = null;
-        }
-
-        function check() {
-            let ok = true;
-            if(data.type === 'phonetic') {
-                if(normalizeStr(document.getElementById('ph_syl').value) !== normalizeStr(data.syl)) ok = false;
-                data.rows.forEach((r, i) => {
-                    if(normalizeStr(document.getElementById('s_'+i).value) !== normalizeStr(r.s)) ok = false;
-                    if(normalizeStr(document.getElementById('c_'+i).value) !== normalizeStr(r.c)) ok = false;
-                });
-                if(document.getElementById('ans_letters').value !== data.letters) ok = false;
-                if(document.getElementById('ans_sounds').value !== data.sounds) ok = false;
-            } else if (data.type === 'morphemic') {
-                data.rows.forEach((r, i) => { 
-                    if(userParts[i] !== r.t) ok = false; 
-                    if(userStems[i] !== r.s) ok = false;
-                });
-            } else if (data.type === 'morphology') {
-                const getZoneTags = id => Array.from(document.getElementById(id).children).filter(c=>c.classList.contains('tag')).map(t=>normalizeStr(t.innerText));
-                const checkArr = (id, targetStr) => {
-                    let u = getZoneTags(id), t = targetStr.split(',').map(normalizeStr).filter(Boolean);
-                    if(u.length !== t.length) return false;
-                    u.sort(); t.sort();
-                    return u.every((val, index) => val === t[index]);
-                };
-                if(!checkArr('z_pos', data.pos)) ok = false;
-                if(!checkArr('z_base', data.base)) ok = false;
-                if(!checkArr('z_const', data.const)) ok = false;
-                if(!checkArr('z_nonconst', data.nonconst)) ok = false;
-                if(!checkArr('z_role', data.role)) ok = false;
-            }
-
-            const msg = document.getElementById('msg');
-            msg.style.transform = 'scale(0.9)';
-            msg.style.opacity = '0.5';
-            
-            setTimeout(() => {
-                msg.style.transform = 'scale(1)';
-                msg.style.opacity = '1';
-                msg.style.color = ok ? 'var(--game-gold)' : '#a30000';
-                msg.innerText = ok ? 'ВЕЛИКОЛЕПНО! Разбор выполнен верно. 🏆' : 'Обнаружены ошибки. Проверьте всё внимательно! ❌';
-            }, 150);
-        }
-
-        document.onkeydown = function(e) {
-            if(e.key === 'Delete' || e.key === 'Backspace') {
-                if(data.type === 'morphemic') {
-                    if(window.hoveredPartIndex !== null && window.hoveredPartIndex !== undefined) {
-                        userParts[window.hoveredPartIndex] = '';
-                        userStems[window.hoveredPartIndex] = false;
-                        let partEl = document.querySelector('.m-part[data-i="'+window.hoveredPartIndex+'"]');
-                        if(partEl) {
-                            let oldTop = partEl.querySelector('.m-svg-top'); if(oldTop) oldTop.remove();
-                            let oldEnd = partEl.querySelector('.m-svg-ending'); if(oldEnd) oldEnd.remove();
-                        }
-                        renderStems();
-                    }
-                } else if(data.type === 'morphology') {
-                    if(window.hoveredMorphTag && window.hoveredMorphTag.parentElement.classList.contains('drop-zone')) {
-                        document.getElementById('bank').appendChild(window.hoveredMorphTag);
-                        window.hoveredMorphTag.classList.remove('selected');
-                        if(activeTag === window.hoveredMorphTag) activeTag = null;
-                    }
-                }
-            }
-        };
-
-        render();
-    ${'<'}/script>
-</body>
-</html>`;
-
-            document.getElementById('outputCode').value = htmlCode;
-            document.getElementById('previewFrame').srcdoc = htmlCode;
-            }
-
-        function copyCode() {
-            const ta = document.getElementById('outputCode');
-            ta.style.display = 'block'; ta.select(); document.execCommand('copy'); ta.style.display = 'none';
-            document.getElementById('copyBtn').innerText = '✔️ СКОПИРОВАНО!';
-            setTimeout(() => { document.getElementById('copyBtn').innerText = '📋 Копировать код для Genially'; }, 2000);
-            }
-
-        updatePreview();
-    </script>
+</script>
 </body>
 </html>
