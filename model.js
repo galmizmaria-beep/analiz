@@ -33,6 +33,7 @@ function analizImage(v){
 const ANALIZ_DEFAULT_SETTINGS=Object.freeze({
   playMode:'phonetic',lives:0,timer:0,points:100,shuffle:false,feedback:'retry',
   bg:'#112119',gold:'#d4b572',inner:'#0b1511',dim:'#9a8451',text:'#d1dad6',border:'#233b2d',hover:'#f3d48d',
+  resetBg:'',resetText:'',checkBg:'',checkText:'',playBg:'',playText:'',
   font:'Georgia, serif',size:18,wordSize:32,buttonSize:14,bgImage:'',heroImage:'',
   titleEnabled:false,title:'Лингвистический разбор',description:'Выполни разбор слова и проверь свои знания!',titleImage:'',
   finalEnabled:true,winTitle:'Отличная работа!',winText:'Разбор выполнен. Ты справился!',winImage:'',
@@ -47,6 +48,7 @@ function analizSettings(raw={}){
   result.size=analizInt(r.size,d.size,12,40);result.wordSize=analizInt(r.wordSize,d.wordSize,16,56);result.buttonSize=analizInt(r.buttonSize,d.buttonSize,10,28);
   for(const k of ['shuffle','titleEnabled','finalEnabled','showProgress','compactCode'])result[k]=analizBool(r[k],d[k]);
   for(const k of ['bg','gold','inner','dim','text','border','hover'])result[k]=analizColor(r[k],d[k]);
+  for(const k of ['resetBg','resetText','checkBg','checkText','playBg','playText'])result[k]=analizColor(r[k],'');
   const font=analizTrim(r.font);if(font.length<=120&&/^[\p{L}\p{N} ,.'"_-]+$/u.test(font))result.font=font;
   for(const k of ['title','description','winTitle','winText','loseTitle','loseText'])result[k]=analizString(r[k],d[k]);
   for(const k of ['bgImage','heroImage','titleImage','winImage','loseImage'])result[k]=analizImage(r[k]);

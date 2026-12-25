@@ -21,6 +21,13 @@ function buildGame(project,compact=false,previewTaskId=null,previewScreen='task'
  input::placeholder{color:var(--dim);opacity:.85}select option{background:var(--inner);color:var(--text)}
  .btn,.minor,.kb-btn,.stress-btn,.m-tool,.tag,.letter-btn,.boundary-btn{border:1px solid var(--gold);border-radius:8px;color:var(--gold);background:var(--inner);padding:7px 10px;line-height:1.3;font-size:var(--btn);font-weight:700;overflow-wrap:anywhere}
  .btn{background:var(--gold);color:var(--inner);flex:1 1 125px;padding:10px 12px}.btn:hover:not(:disabled){background:var(--hover)}.minor:hover:not(:disabled),.m-tool:hover,.kb-btn:hover,.tag:hover,.stress-btn:hover{color:var(--hover);border-color:var(--hover)}
+ #resetBtn{background:var(--reset-bg,var(--inner));color:var(--reset-text,var(--gold));border-color:var(--reset-bg,var(--gold))}
+ #resetBtn:hover:not(:disabled){background:var(--reset-bg,var(--inner));color:var(--reset-text,var(--hover));border-color:var(--reset-bg,var(--hover))}
+ #checkBtn{background:var(--check-bg,var(--gold));color:var(--check-text,var(--inner));border-color:var(--check-bg,var(--gold))}
+ #checkBtn:hover:not(:disabled){background:var(--check-bg,var(--hover));color:var(--check-text,var(--inner));border-color:var(--check-bg,var(--gold))}
+ #playBtn{background:var(--play-bg,var(--gold));color:var(--play-text,var(--inner));border-color:var(--play-bg,var(--gold))}
+ #playBtn:hover:not(:disabled){background:var(--play-bg,var(--hover));color:var(--play-text,var(--inner));border-color:var(--play-bg,var(--gold))}
+
  .footer{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}.controls{justify-content:center}.footer .controls{width:100%}.footer .minor{flex:0 1 auto}
  .msg{font-weight:750;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}
  .explanation{border-left:3px solid var(--gold);background:var(--inner);border-radius:4px;padding:7px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em}
@@ -166,6 +173,7 @@ function analysisPlayerRuntime(payload){
  function applyStyles(){
   const s=P.settings, style=document.documentElement.style,values={'--bg':color(s.bg,'#112119'),'--gold':color(s.gold,'#d4b572'),'--inner':color(s.inner,'#0c1a13'),'--dim':color(s.dim,'#a18d62'),'--text':color(s.text,'#f2ecdc'),'--border':color(s.border,'#375446'),'--hover':color(s.hover,'#f8deb0'),'--size':clamp(parseFloat(s.size),10,36,15)+'px','--word':clamp(s.wordSize,16,56,26)+'px','--btn':clamp(s.buttonSize,10,28,14)+'px'};
   for(const [k,v]of Object.entries(values))style.setProperty(k,v);
+  for(const [cssKey,setting] of [['--reset-bg','resetBg'],['--reset-text','resetText'],['--check-bg','checkBg'],['--check-text','checkText'],['--play-bg','playBg'],['--play-text','playText']]){const v=color(s[setting],'');if(v)style.setProperty(cssKey,v);else style.removeProperty(cssKey)}
   const rgb=color(s.bg,'#112119').slice(1).match(/../g).map(x=>parseInt(x,16));const light=(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000>150;style.setProperty('--ok',light?'#145e37':'#8ee9a5');style.setProperty('--bad',light?'#a22236':'#ff9a9a');
   document.body.style.fontFamily=text(s.font||'Georgia,serif');
   const bg=img(s.bgImage);document.body.style.backgroundImage=bg?'url("'+bg.replace(/\s/g,'')+'")':'none';setImage('heroImage',s.heroImage);$('hero').hidden=!img(s.heroImage);

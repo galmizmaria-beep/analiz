@@ -256,6 +256,7 @@ function analizImage(v){
 const ANALIZ_DEFAULT_SETTINGS=Object.freeze({
   playMode:'phonetic',lives:0,timer:0,points:100,shuffle:false,feedback:'retry',
   bg:'#112119',gold:'#d4b572',inner:'#0b1511',dim:'#9a8451',text:'#d1dad6',border:'#233b2d',hover:'#f3d48d',
+  resetBg:'',resetText:'',checkBg:'',checkText:'',playBg:'',playText:'',
   font:'Georgia, serif',size:18,wordSize:32,buttonSize:14,bgImage:'',heroImage:'',
   titleEnabled:false,title:'Лингвистический разбор',description:'Выполни разбор слова и проверь свои знания!',titleImage:'',
   finalEnabled:true,winTitle:'Отличная работа!',winText:'Разбор выполнен. Ты справился!',winImage:'',
@@ -270,6 +271,7 @@ function analizSettings(raw={}){
   result.size=analizInt(r.size,d.size,12,40);result.wordSize=analizInt(r.wordSize,d.wordSize,16,56);result.buttonSize=analizInt(r.buttonSize,d.buttonSize,10,28);
   for(const k of ['shuffle','titleEnabled','finalEnabled','showProgress','compactCode'])result[k]=analizBool(r[k],d[k]);
   for(const k of ['bg','gold','inner','dim','text','border','hover'])result[k]=analizColor(r[k],d[k]);
+  for(const k of ['resetBg','resetText','checkBg','checkText','playBg','playText'])result[k]=analizColor(r[k],'');
   const font=analizTrim(r.font);if(font.length<=120&&/^[\p{L}\p{N} ,.'"_-]+$/u.test(font))result.font=font;
   for(const k of ['title','description','winTitle','winText','loseTitle','loseText'])result[k]=analizString(r[k],d[k]);
   for(const k of ['bgImage','heroImage','titleImage','winImage','loseImage'])result[k]=analizImage(r[k]);
@@ -476,6 +478,13 @@ function buildGame(project,compact=false,previewTaskId=null,previewScreen='task'
  input::placeholder{color:var(--dim);opacity:.85}select option{background:var(--inner);color:var(--text)}
  .btn,.minor,.kb-btn,.stress-btn,.m-tool,.tag,.letter-btn,.boundary-btn{border:1px solid var(--gold);border-radius:8px;color:var(--gold);background:var(--inner);padding:7px 10px;line-height:1.3;font-size:var(--btn);font-weight:700;overflow-wrap:anywhere}
  .btn{background:var(--gold);color:var(--inner);flex:1 1 125px;padding:10px 12px}.btn:hover:not(:disabled){background:var(--hover)}.minor:hover:not(:disabled),.m-tool:hover,.kb-btn:hover,.tag:hover,.stress-btn:hover{color:var(--hover);border-color:var(--hover)}
+ #resetBtn{background:var(--reset-bg,var(--inner));color:var(--reset-text,var(--gold));border-color:var(--reset-bg,var(--gold))}
+ #resetBtn:hover:not(:disabled){background:var(--reset-bg,var(--inner));color:var(--reset-text,var(--hover));border-color:var(--reset-bg,var(--hover))}
+ #checkBtn{background:var(--check-bg,var(--gold));color:var(--check-text,var(--inner));border-color:var(--check-bg,var(--gold))}
+ #checkBtn:hover:not(:disabled){background:var(--check-bg,var(--hover));color:var(--check-text,var(--inner));border-color:var(--check-bg,var(--gold))}
+ #playBtn{background:var(--play-bg,var(--gold));color:var(--play-text,var(--inner));border-color:var(--play-bg,var(--gold))}
+ #playBtn:hover:not(:disabled){background:var(--play-bg,var(--hover));color:var(--play-text,var(--inner));border-color:var(--play-bg,var(--gold))}
+
  .footer{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}.controls{justify-content:center}.footer .controls{width:100%}.footer .minor{flex:0 1 auto}
  .msg{font-weight:750;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}
  .explanation{border-left:3px solid var(--gold);background:var(--inner);border-radius:4px;padding:7px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em}
@@ -621,6 +630,7 @@ function analysisPlayerRuntime(payload){
  function applyStyles(){
   const s=P.settings, style=document.documentElement.style,values={'--bg':color(s.bg,'#112119'),'--gold':color(s.gold,'#d4b572'),'--inner':color(s.inner,'#0c1a13'),'--dim':color(s.dim,'#a18d62'),'--text':color(s.text,'#f2ecdc'),'--border':color(s.border,'#375446'),'--hover':color(s.hover,'#f8deb0'),'--size':clamp(parseFloat(s.size),10,36,15)+'px','--word':clamp(s.wordSize,16,56,26)+'px','--btn':clamp(s.buttonSize,10,28,14)+'px'};
   for(const [k,v]of Object.entries(values))style.setProperty(k,v);
+  for(const [cssKey,setting] of [['--reset-bg','resetBg'],['--reset-text','resetText'],['--check-bg','checkBg'],['--check-text','checkText'],['--play-bg','playBg'],['--play-text','playText']]){const v=color(s[setting],'');if(v)style.setProperty(cssKey,v);else style.removeProperty(cssKey)}
   const rgb=color(s.bg,'#112119').slice(1).match(/../g).map(x=>parseInt(x,16));const light=(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000>150;style.setProperty('--ok',light?'#145e37':'#8ee9a5');style.setProperty('--bad',light?'#a22236':'#ff9a9a');
   document.body.style.fontFamily=text(s.font||'Georgia,serif');
   const bg=img(s.bgImage);document.body.style.backgroundImage=bg?'url("'+bg.replace(/\s/g,'')+'")':'none';setImage('heroImage',s.heroImage);$('hero').hidden=!img(s.heroImage);
@@ -957,6 +967,11 @@ async function imageData(file){if(!file||!/^image\/(png|jpeg|webp|gif)$/.test(fi
 function media(key,label,parent){const s=project.settings;const w=node('div',undefined,'upload-row');w.append(node('strong',label));const img=node('img');img.alt=label;img.hidden=!s[key];if(s[key])img.src=s[key];const i=node('input');i.type='file';i.accept='image/png,image/jpeg,image/webp,image/gif';i.onchange=async()=>{if(!i.files[0])return;try{const data=await imageData(i.files[0]);s[key]=data;render();changed()}catch(e){alert(e.message)}finally{i.value=''}};w.append(img,i,btn('Удалить изображение',()=>{s[key]='';render();changed()},'mini danger'));parent.append(w)}
 function design(parent){const s=project.settings;const c=card('Палитра игры','Изменения относятся к игре, а не к внешнему виду редактора.',parent);const colors={bg:'Фон',gold:'Основной цвет',inner:'Внутренний фон',dim:'Приглушённый цвет',text:'Текст',border:'Границы',hover:'Выделение'};for(const [k,l] of Object.entries(colors))c.append(labelField(l,inputVal(s[k],v=>{s[k]=v;changed()},{type:'color',id:'clr_'+k})));
  const presets=node('div',undefined,'action-row');for(const [name,vals] of [['Классика',['#112119','#d4b572','#0b1511','#9a8451','#d1dad6','#233b2d','#f3d48d']],['Море',['#e8f4fd','#246c9d','#ffffff','#517d98','#15364b','#b0d1e6','#1979b6']],['Карамель',['#fff5df','#a65325','#ffffff','#80572d','#4b2c18','#d9b382','#e0833c']]])presets.append(btn(name,()=>{Object.keys(colors).forEach((k,i)=>s[k]=vals[i]);render();changed()},'chip'));c.append(presets);
+ const buttons=card('Кнопки «Сбросить», «Проверить» и «Играть»','Настройте фон и надпись каждой кнопки отдельно. Если не выбраны свои цвета, используется общая палитра.',parent);
+ for(const [name,keys] of [['Сбросить',[['resetBg','Фон кнопки','inner'],['resetText','Цвет надписи','gold']]],['Проверить',[['checkBg','Фон кнопки','gold'],['checkText','Цвет надписи','inner']]],['Играть',[['playBg','Фон кнопки','gold'],['playText','Цвет надписи','inner']]]]){
+   buttons.append(node('h4',name));buttons.append(group(...keys.map(([k,label,base])=>labelField(label,inputVal(s[k]||s[base],v=>{s[k]=v;changed()},{type:'color',id:'clr_'+k})))));
+ }
+ buttons.append(btn('Вернуть цвета общей палитры',()=>{for(const k of ['resetBg','resetText','checkBg','checkText','playBg','playText'])s[k]='';render();changed()}));
  const t=card('Шрифт и размеры','Настройте читабельность на интерактивной доске и телефоне.',parent);selectField(s,'font','Шрифт',t,[['Georgia, serif','Georgia'],['Arial, sans-serif','Arial'],['Verdana, sans-serif','Verdana'],['Trebuchet MS, sans-serif','Trebuchet'],['Comic Sans MS, cursive','Comic Sans'],['system-ui, sans-serif','Системный']]);slider(s,'size','Текст',t,12,32,' px');slider(s,'wordSize','Слово',t,16,56,' px');slider(s,'buttonSize','Кнопки',t,10,28,' px');const m=card('Сцена','Загрузите фон и персонажа отдельно.',parent);media('bgImage','Фон игры',m);media('heroImage','Персонаж на игровом поле',m)}
 function screens(parent){const s=project.settings;const c=card('Титульный экран','Можно начать сразу с задания.',parent);toggle(s,'titleEnabled','Показывать титульный экран',c);textField(s,'title','Название игры',c);textField(s,'description','Правила и предыстория',c,{multiline:true});media('titleImage','Изображение титульного экрана',c);
  const f=card('Экраны результатов','Настраиваются независимо друг от друга.',parent);toggle(s,'finalEnabled','Показывать финальные экраны',f);textField(s,'winTitle','Заголовок победы',f);textField(s,'winText','Текст победы',f,{multiline:true});media('winImage','Картинка победы',f);textField(s,'loseTitle','Заголовок поражения',f);textField(s,'loseText','Текст поражения',f,{multiline:true});media('loseImage','Картинка поражения',f)}
